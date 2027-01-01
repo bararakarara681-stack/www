@@ -10,7 +10,7 @@ Wartości wspólne są w `app/globals.css`. Moduły sekcji dziedziczą je przez 
 | --- | --- |
 | `--black`, `--panel` | Ciemne tło i warstwa treści w odcieniach brązu. |
 | `--ivory`, `--secondary` | Tekst główny i opisowy na ciemnych powierzchniach. |
-| `--paper`, `--ink` | Jasne tło i ciemne litery w sekcjach studia, filmów i opinii. |
+| `--paper`, `--ink` | Jasne tło i ciemne litery w sekcjach filmów, mapy i opinii. |
 | `--gold`, `--dark-gold` | Akcent, aktywne kontrolki, kursywa. Na jasnym tle nadpisujemy lokalnie `--gold: var(--dark-gold)`. |
 | `--line`, `--rule-on-light` | Delikatne podziały odpowiednio na ciemnym i jasnym tle. |
 | `--serif`, `--body` | Cormorant Garamond dla tytułów, Geist dla tekstu i sterowania. |

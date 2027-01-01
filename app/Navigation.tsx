@@ -1,7 +1,7 @@
 import { motion, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 import { nav, phone, phoneLabel } from "./data";
-import { Arrow, Wordmark } from "./ui";
+import { Arrow, PhoneIcon, Wordmark } from "./ui";
 
 export default function Navigation({ quote }: { quote: (section: string) => void }) {
   const { scrollYProgress } = useScroll();
@@ -77,9 +77,7 @@ export default function Navigation({ quote }: { quote: (section: string) => void
           {nav.map(([id, name]) => <a key={id} href={"#"+id} onClick={() => setMenu(false)}
             aria-current={current === id ? "location" : undefined}>{name}<Arrow direction="down"/></a>)}
           <a className="menu-phone" href={"tel:" + phone} onClick={() => setMenu(false)}>
-            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
-              <path d="M5 2h3l2 5-2.6 2.6a15 15 0 0 0 7 7L17 14l5 2v3c0 1.7-1.6 3.1-3.4 2.8A20 20 0 0 1 2.2 5.4 3 3 0 0 1 5 2Z" />
-            </svg>{phoneLabel}
+            <PhoneIcon/>{phoneLabel}
           </a>
         </nav>
         <button className="quote" aria-haspopup="dialog" onClick={() => {setMenu(false); quote(current);}}>

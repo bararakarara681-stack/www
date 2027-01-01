@@ -244,3 +244,24 @@
 .overlay { position:absolute; inset:0; pointer-events:none; animation:revealFinish 1.8s both }
 @keyframes revealFinish { 0%,55% { opacity:1 } 100% { opacity:0 } }
 @media(prefers-reduced-motion:reduce) { .overlay { display:none } }
+
+/* The marker travels across the ruler as each stage comes into focus. */
+.ruler button::before { transition:opacity .32s, transform .38s var(--ease); transform-origin:top }
+.ruler button[aria-selected=true] { color:#ffdfac; font-weight:550 }
+.ruler button[aria-selected=true]::before { transform:scaleY(1.16) }
+.panels p { color:var(--secondary); font-weight:390 }
+.panels h3 { line-height:1.12 }
+@media (max-width:620px) {
+  .panels p { font-size:16px }
+  .copy h2 { font-size:clamp(35px,10.45vw,58px); text-wrap:balance }
+  .ruler button { font-size:clamp(13px,3.55vw,16px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .panels > div:not([inert]) p { animation:enter .5s .09s var(--ease) backwards }
+  .ruler button[aria-selected=true]::after { animation:fade .5s }
+  .scene img { transition:opacity .65s var(--ease), scale 1.15s var(--ease) }
+  .scene:not(:has(.drawing)) img:not(.active) { scale:1.035 }
+}
+@media(max-width:760px) {
+  .copy, .ruler { margin-right:max(34px,var(--edge)) }
+}

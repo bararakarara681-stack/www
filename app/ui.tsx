@@ -10,6 +10,12 @@ export function Arrow({ direction = "right" }: { direction?: "left" | "right" | 
   );
 }
 
+export function PhoneIcon() {
+  return <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+    <path d="M5 2h3l2 5-2.6 2.6a15 15 0 0 0 7 7L17 14l5 2v3c0 1.7-1.6 3.1-3.4 2.8A20 20 0 0 1 2.2 5.4 3 3 0 0 1 5 2Z" />
+  </svg>;
+}
+
 export function Wordmark() {
   return <a className="brand" href="#start" aria-label="Proportio Studio — strona główna">
     <Image unoptimized loading="eager" src="/proportio.svg" width={385} height={88} alt="Proportio Studio" />

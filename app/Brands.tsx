@@ -14,6 +14,7 @@ export default function Brands() {
   const [paused, setPaused] = useState(false);
 
   return <section className="brands" aria-label="Materiały i okucia meblowe">
+    <span className="brand-label">Materiały i okucia</span>
     <div className="brand-window">
       <div className="brand-track" style={{ animationPlayState: paused ? "paused" : "running" }}>
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>

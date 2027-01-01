@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
-import Image from "next/image";
 import { MotionConfig } from "motion/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Arrow, Overline } from "./ui";
+import { Arrow, Overline, PhoneIcon } from "./ui";
 import Navigation from "./Navigation";
 import Hero from "./Hero";
 import Gallery from "./Gallery";
@@ -14,46 +13,16 @@ import Reviews from "./Reviews";
 import Brands from "./Brands";
 import FurniturePlan from "./FurniturePlans";
 import StudioFooter from "./StudioFooter";
-import AnimatedContent from "./bits/AnimatedContent";
 import BlurText from "./bits/BlurText";
 import Process from "./Process";
 import Guide from "./Guide";
+import Coverage from "./Coverage";
+import SocialDock from "./SocialDock";
+import QuickContact from "./QuickContact";
 import Quote, { type Draft } from "./Quote";
-import { phone, phoneLabel, services, roomPreset, showReviews, sideboard, type QuotePreset } from "./data";
+import { phone, phoneLabel, services, roomPreset, sideboard, type QuotePreset } from "./data";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
-
-function Studio() {
-  const section = useRef<HTMLElement>(null);
-
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".studio h2 span", {
-        opacity: .8, y: 30, stagger: .2,
-        scrollTrigger: { trigger: ".studio h2", start: "top 94%", end: "bottom 65%", scrub: .5 },
-      });
-      gsap.fromTo(".studio img", { scale: 1.12 }, {
-        scale: 1, ease: "none",
-        scrollTrigger: { trigger: section.current, start: "top bottom", end: "bottom top", scrub: .6 },
-      });
-    });
-    return () => media.revert();
-  }, { scope: section });
-
-  return <section id="o-nas" ref={section} className="studio section">
-    <AnimatedContent className="portrait" distance={0} duration={.92} wipe="up">
-      <Image src="/images/studio.webp" alt="Dłoń stolarza odmierzającego ołówkiem długość deski orzechowej" width={1000} height={1250} unoptimized/>
-    </AnimatedContent>
-    <AnimatedContent distance={0} duration={.5}>
-      <Overline>O nas</Overline>
-      <h2><span>Wygoda</span> <span>zaczyna</span> <span>się od</span> <span><em>proporcji.</em></span></h2>
-      <p>Wysokość blatu poczujesz przy krojeniu warzyw. Głębokość szafy docenisz, gdy powiesisz w niej zimowy płaszcz.</p>
-      <p>W Proportio Studio właśnie takie codzienne sytuacje pomagają nam dobrać wymiary mebli, układ półek i sposób otwierania frontów. Każdy projekt zaczynamy od rozmowy o tym, jak mieszkasz.</p>
-      <a className="text-link" href="#wspolpraca">Zobacz, jak pracujemy <Arrow direction="down"/></a>
-    </AnimatedContent>
-  </section>;
-}
 
 function ServiceDrawing({ selected, inline = false }: { selected: number | null; inline?: boolean }) {
   const plan = useRef<HTMLDivElement>(null);
@@ -98,6 +67,7 @@ function Offer({ quote, selected, setSelected }: {
         <div className="service" key={title}>
           <h3><button aria-expanded={selected === i} aria-controls={`service-${i}`}
             onClick={() => setSelected(selected === i ? null : i)}>
+            <span className="service-index" aria-hidden="true">0{i + 1}</span>
             {title}<span className="plus"/>
           </button></h3>
           <div className="answer" id={`service-${i}`} inert={selected !== i}>
@@ -162,7 +132,6 @@ export default function Page() {
     <Navigation quote={openForSection}/>
     <main>
       <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} quote={() => openForSection("start")} />
-      <Studio />
       <Offer selected={service} setSelected={index=>{
         setService(index);
         if(index!==null) preference.current = {type:services[index][0]};
@@ -175,8 +144,9 @@ export default function Page() {
         }
       }} suspended={!!draft} quote={() => openForSection("realizacje")} />
       <Process quote={() => open(sideboard)} />
-      {showReviews && <Reviews />}
+      <Coverage />
       <Guide quote={() => open()} />
+      <Reviews />
     </main>
     <footer id="kontakt">
       <div className="contact section">
@@ -184,11 +154,13 @@ export default function Page() {
         <h2>Porozmawiajmy<em className="blur-title"><BlurText text="o Twoim wnętrzu." delay={55} stepDuration={.21} animateBy="words"/></em></h2>
         <div className="actions">
           <button className="btn filled" onClick={() => open()} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
-          <a className="phone" href={"tel:"+phone}>{phoneLabel}</a>
+          <a className="phone" href={"tel:"+phone}><PhoneIcon/>{phoneLabel}</a>
         </div>
       </div>
       <StudioFooter/>
     </footer>
+    <SocialDock/>
+    <QuickContact/>
     {draft && <Quote drafts={saved} initial={draft} close={close}/>}
   </MotionConfig>;
 }

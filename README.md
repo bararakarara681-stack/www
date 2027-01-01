@@ -1,6 +1,6 @@
 # Proportio Studio
 
-Polskojęzyczna witryna pracowni mebli na wymiar. Next.js App Router, React i TypeScript. Motion obsługuje przejścia między wizualizacjami, GSAP i ScrollTrigger animują sekcję pracowni i rysunek techniczny. Fonty i grafiki są częścią projektu.
+Polskojęzyczna witryna pracowni mebli na wymiar. Next.js App Router, React i TypeScript. Motion obsługuje przejścia między wizualizacjami, GSAP i ScrollTrigger animują rysunki techniczne mebli. Fonty i grafiki są częścią projektu.
 
 Wspólne style, interakcje i sposób dodawania rysunków opisuje [system wizualny Proportio Studio](DESIGN.md).
 
@@ -25,16 +25,16 @@ Domyślny port to 3000. Na Vercel wystarczy preset Next.js i katalog główny te
 
 ## Wersja pokazowa
 
-Ustaw `NEXT_PUBLIC_STUDIO_PREVIEW=true` przed `npm run build` lub `npm run dev`, aby wyświetlić oznaczone przykładowe opinie i tymczasowe dane firmy. Wersja bez tej flagi pomija przykłady, nieaktywne odnośniki i brakujące dane. Po zmianie flagi wykonaj nowy build.
+Ustaw `NEXT_PUBLIC_STUDIO_PREVIEW=true` przed `npm run build` lub `npm run dev`, aby wyświetlić tymczasowe dane firmy. Wersja bez tej flagi pomija nieaktywne odnośniki i brakujące dane. Po zmianie flagi wykonaj nowy build.
 
-Lokalne adaptacje React Bits w `app/bits` pochodzą z [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default). Komponenty AnimatedContent, BlurText i Stepper są częścią strony. Zachowaj [licencję MIT + Commons Clause](app/bits/LICENSE.md). Ikony w Stepperze pochodzą z projektu.
+Lokalne adaptacje React Bits w `app/bits` pochodzą z [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default). Komponenty BlurText i Stepper są częścią strony. Zachowaj [licencję MIT + Commons Clause](app/bits/LICENSE.md). Ikony w Stepperze pochodzą z projektu.
 
 ## Materiały przed publikacją
 
-- `app/Reviews.tsx` zawiera wyłącznie przykładowe karty z oznaczeniem przy każdej opinii. Przed publicznym wdrożeniem zastąp je autentycznymi recenzjami z potwierdzonego źródła lub ukryj sekcję wraz z odnośnikiem w menu. Integracja z Google nie jest włączona.
+- `app/Reviews.tsx` zawiera pięć kart oznaczonych jako przykłady. Sekcja jest widoczna niezależnie od flagi podglądu. Przed publicznym wdrożeniem zastąp je autentycznymi recenzjami z potwierdzonego źródła lub ukryj sekcję wraz z odnośnikiem w menu. Integracja z Google nie jest włączona.
 - `public/images` zawiera wygenerowane wizualizacje i ilustracyjne ujęcie pracy przy drewnie. Treść, opisy alternatywne i pozycje znaczników dla wnętrz są w `app/data.ts`. Po wymianie zdjęć dopasuj też oznaczenia materiałów i kadry na telefonie w pierwszej sekcji.
 - `public/proportio.svg` i `app/Blueprint.tsx` odtwarzają motywy przesłanej identyfikacji. W `public/brands` są robocze, jednokolorowe odpowiedniki znaków marek. Do publikacji użyj zatwierdzonych plików. Proporcje i kolejność można zmienić w `app/Brands.tsx`.
-- Telefon, dane firmy i profile społecznościowe są w `app/data.ts`. W obiekcie `company` uzupełnij `legalName`, `address`, `email`, `nip` oraz `socials.Facebook`. Domena znajduje się w metadanych `app/layout.tsx`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
+- Telefon, dane firmy i profile społecznościowe są w `app/data.ts`. W obiekcie `company` uzupełnij `legalName`, `address`, `email`, `nip` oraz `socials.Facebook`. Pola `company.google` i `company.socials.Facebook` sterują odnośnikami w pasku bocznym. Domyślnie prowadzą do wyszukiwania firmy w danym serwisie. Do `messenger` wpisz pełny adres firmowego czatu m.me. Pusta wartość wyświetla informację o niedostępności i odsyła do SMS-a. Domena znajduje się w metadanych `app/layout.tsx`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
 
 ## Filmy w sekcji Realizacje
 

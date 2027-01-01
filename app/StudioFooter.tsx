@@ -7,11 +7,12 @@ export default function StudioFooter() {
     <div className="footer-grid">
       <div>
         <Wordmark/>
-        <address>
+        <p className="footer-origin">Meble na wymiar z Radomska</p>
+        {(legalName || address || nip || preview) && <address>
           {legalName || (preview && "Nazwa firmy do uzupełnienia")}
           <div>{address || (preview && "Adres do uzupełnienia")}</div>
           {(nip || preview) && <div>NIP {nip || "do uzupełnienia"}</div>}
-        </address>
+        </address>}
       </div>
       <div>
         <h3>Studio</h3>

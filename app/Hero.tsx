@@ -151,7 +151,7 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
             <span className="room-label">{r.name}</span>
           </button>)}
       </div>
-      <a href="#o-nas" className="scroll"><Arrow direction="down"/>Przewiń</a>
+      <a href="#oferta" className="scroll"><Arrow direction="down"/>Przewiń</a>
       <div className="control">
         <div className="progress" aria-hidden="true">
           <span className="current">0{index + 1}</span><span className="total">0{rooms.length}</span>

@@ -1,0 +1,101 @@
+.reviews {
+  --gold: var(--dark-gold);
+  --gap: clamp(16px, 1.8vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: end;
+  gap: clamp(32px, 5svh, 64px) 20px;
+  padding: clamp(64px, 7svh, 120px) var(--inset);
+  color: var(--ink);
+  background: var(--paper);
+}
+.title :global(.overline) { color: var(--olive); margin-bottom: 20px }
+.title h2 { margin: 0 }
+.track {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.review {
+  display: flex;
+  flex-direction: column;
+  scroll-snap-align: start;
+  padding: clamp(24px, 2.4vw, 52px);
+  background: #fcf8f0;
+  border: 1px solid var(--rule-on-light);
+  transition: background-color .4s, border-color .4s;
+}
+.review:is(:hover, :focus-within) { background: #fffdf8; border-color: var(--gold) }
+.label, .author, .controls, .review button { display: flex; align-items: center; gap: 14px }
+.label { color: var(--gold); justify-content: space-between }
+.label small { font-size: 12px; letter-spacing: .04em }
+.review p {
+  margin: clamp(24px, 3.2svh, 44px) 0 10px;
+  font-size: clamp(16px, 1.19vw, 22px);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.review button {
+  align-self: flex-start;
+  min-height: var(--touch);
+  color: var(--olive);
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 20px;
+}
+.review button :global(.plus) { width: 12px }
+.author { border-top: 1px solid var(--rule-on-light); margin-top: auto; padding-top: 22px }
+.author strong { font: 550 clamp(21px, 1.8vw, 34px)/1.1 var(--serif); letter-spacing: -.025em }
+.author > span:first-child {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--olive);
+  font: 500 24px/1 var(--serif);
+}
+.review:nth-child(even) .author > span:first-child { background: var(--gold) }
+.stars { margin-left: auto; color: var(--gold); font-size: clamp(16px, 1.4vw, 24px); letter-spacing: .04em }
+.controls { grid-area: 1 / 2; padding-bottom: 5px; gap: 20px }
+.controls :global(.circle) { border-color: #663a1d66 }
+.controls :global(.circle):hover { background: var(--gold); color: var(--paper) }
+.controls :global(.rail) { width: clamp(140px, 13vw, 250px) }
+.controls :global(.rail) button::before { background: var(--rule-on-light); height: 2px }
+.controls :global(.rail) button:hover::before { background: var(--gold) }
+@media (max-width: 1160px) {
+  .track { grid-auto-columns: calc((100% - var(--gap)) / 2) }
+}
+@media (max-width: 840px) {
+  .reviews { grid-template-columns: 100%; padding-inline: var(--edge); row-gap: 28px }
+  .title h2 { font-size: clamp(42px, 11vw, 64px) }
+  .controls { grid-area: auto; justify-self: center; gap: 12px; padding: 0 }
+  .controls :global(.circle) { width: var(--touch); height: var(--touch) }
+  .controls :global(.rail) { width: min(220px, 100vw - 164px) }
+}
+@media (max-width: 760px) {
+  .track { grid-auto-columns: 100% }
+  .review { padding: clamp(18px, 6vw, 36px) }
+  .author { gap: 10px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .review {
+      animation: reveal linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 30%;
+    }
+    .review:nth-child(2) { animation-range-end: cover 35% }
+    .review:nth-child(3) { animation-range-end: cover 40% }
+  }
+  @keyframes reveal { from { opacity: .35; translate: 0 14px } }
+}

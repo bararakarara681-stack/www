@@ -149,8 +149,8 @@ test("etapy współpracy, klawiatura i wycena komody", async ({ page }, testInfo
 
 test("zmiana etapów współpracy gestem i strzałkami przy włączonych animacjach", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const processLink = page.getByText("Zobacz, jak pracujemy");
-  await processLink.scrollIntoViewIfNeeded();
+  if (isMobile) await page.getByLabel("Otwórz menu").click();
+  const processLink = page.locator('nav a[href="#wspolpraca"]');
   await processLink.click();
   await expect(page).toHaveURL(/#wspolpraca$/);
   const section = page.locator("#wspolpraca");
@@ -321,4 +321,93 @@ test("wybór wnętrza zachowuje ostatni kadr podczas wolnego pobierania", async 
   await expect(hero.locator(".backdrop")).toHaveAttribute("aria-busy","false");
   await expect(buttons.nth(3)).toHaveAttribute("aria-current","true");
   await expect(hero.locator(".scene-2")).toHaveCount(0);
+});
+
+test("mapa pokazuje zasięg i odległość od pracowni w Radomsku", async ({ page, isMobile }) => {
+  const map = page.getByRole("region", { name: /Produkujemy w Radomsku/ });
+  await expect(map).toContainText("Działamy w całej Polsce");
+  for (const name of ["Łódź", "Warszawa", "Kraków", "Wrocław", "Katowice"]) {
+    const city = map.getByRole("button", { name, exact: true });
+    if (isMobile) await city.tap();
+    else await city.press("Enter");
+    await expect(city).toHaveAttribute("aria-pressed", "true");
+    await expect(map.getByRole("status")).toContainText(name);
+  }
+  await expect(map.getByRole("status")).toContainText("94 km");
+  await map.getByRole("button", { name: "Katowice" }).click();
+  await expect(map.getByRole("status")).toContainText("Wybierz miasto");
+});
+
+test("nawigacja prowadzi do oferty, mapy i opinii", async ({ page, isMobile }) => {
+  if (isMobile) await page.getByLabel("Otwórz menu").click();
+  const link = page.getByRole("navigation").getByRole("link", { name: "Zasięg" });
+  await link.click();
+  await expect(page).toHaveURL(/#zasieg$/);
+  await expect(page.locator("#zasieg h2")).toBeInViewport();
+  await expect(page.locator('nav a[href="#zasieg"]')).toHaveAttribute("aria-current", "location");
+  await expect(page.locator('footer a[href="#zasieg"]')).toBeVisible();
+  await expect(page.locator('a[href="#o-nas"], #o-nas')).toHaveCount(0);
+  await expect(page.locator(".hero .scroll")).toHaveAttribute("href", "#oferta");
+  await page.locator('footer a[href="#opinie"]').click();
+  await expect(page.locator("#opinie h2")).toBeInViewport();
+  await expect(page.locator("#opinie h2")).toHaveText("Opinie w Google");
+  const cards = page.getByRole("group", { name: "Opinie przykładowe" });
+  await expect(cards.getByText("Opinia przykładowa")).toHaveCount(5);
+  await page.getByLabel("Następne opinie").click();
+  await expect(page.getByLabel("Pokaż zestaw opinii 2")).toHaveAttribute("aria-current", "true");
+  const more = cards.getByRole("button", { name: "Czytaj więcej" }).nth(1);
+  await more.click();
+  await expect(cards.getByRole("button", { name: "Zwiń" })).toHaveAttribute("aria-expanded", "true");
+});
+
+test("szybki kontakt na telefonie nie przesłania nawigacji i wyceny", async ({ page, isMobile }) => {
+  const quick = page.getByRole("region", { name: "Szybki kontakt" });
+  if (!isMobile) {
+    await expect(quick).toBeHidden();
+    return;
+  }
+  const call = quick.getByRole("link", { name: /Zadzwoń/ });
+  await expect(call).toHaveAttribute("href", "tel:+48882457584");
+  const chat = quick.getByLabel(/Messenger/);
+  const a = await call.boundingBox();
+  const b = await chat.boundingBox();
+  const size = page.viewportSize()!;
+  expect(a!.x).toBeLessThan(32);
+  expect(size.width - b!.x - b!.width).toBeLessThan(32);
+  expect(a!.y).toBeGreaterThan(size.height - 98);
+  expect(a!.y).toBe(b!.y);
+  const thumbs = await page.locator(".thumbnails").boundingBox();
+  expect(thumbs!.y + thumbs!.height).toBeLessThan(a!.y);
+  if (await chat.getAttribute("popoverTarget")) {
+    await chat.tap();
+    await expect(quick.getByRole("link", { name: "Napisz SMS" })).toHaveAttribute("href", "sms:+48882457584");
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(chat).toHaveAttribute("href", /^https:\/\//);
+  }
+  await page.getByLabel("Otwórz menu").click();
+  await expect(quick).toBeHidden();
+  await page.getByLabel("Zamknij menu").click();
+  await page.locator("header .quote").click();
+  await expect(quick).toBeHidden();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(call).toBeInViewport();
+  await expect(chat).toBeInViewport();
+});
+
+test("pasek społecznościowy przy prawej krawędzi pozostaje dostępny po przewinięciu", async ({page}) => {
+  const links = page.getByRole("complementary", {name: "Znajdź Proportio Studio"});
+  for (const [name, host] of [["Google", "google.com"], ["Facebook", "facebook.com"], ["Instagram", "instagram.com"], ["TikTok", "tiktok.com"]]) {
+    const link = links.getByRole("link", {name: new RegExp(name)});
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.hostname.replace(/^www\./, "")).toBe(host);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+  await page.locator("#zasieg").scrollIntoViewIfNeeded();
+  await expect(links).toBeInViewport();
+  const box = await links.boundingBox();
+  expect(Math.round(box!.x + box!.width)).toBe(page.viewportSize()!.width);
+  await page.locator("header .quote").click();
+  await expect(links).toBeHidden();
 });

@@ -25,15 +25,6 @@ const examples = [
   },
 ];
 
-function GoogleMark() {
-  return <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
-    <path fill="#4285f4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.6h6.4a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.9Z" />
-    <path fill="#34a853" d="M12 24c3.2 0 5.9-1 7.9-2.8l-3.9-3a7.3 7.3 0 0 1-10.9-3.9H1v3.1A12 12 0 0 0 12 24Z" />
-    <path fill="#fbbc05" d="M5.1 14.3a7.4 7.4 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8Z" />
-    <path fill="#ea4335" d="M12 4.7c1.8 0 3.5.7 4.7 1.9l3.5-3.5A12 12 0 0 0 1.1 6.6l4 3.1a7.3 7.3 0 0 1 6.9-5Z"/>
-  </svg>;
-}
-
 function Review({ index }: { index: number }) {
   const [expanded, setExpanded] = useState(false);
   const review = examples[index];
@@ -41,7 +32,7 @@ function Review({ index }: { index: number }) {
     <div className="author">
       <span aria-hidden="true">{review.name[0]}</span>
       <div><strong>{review.name}</strong><small>{review.date}</small></div>
-      <GoogleMark />
+
     </div>
     <div className="stars">
       <span aria-label="5 na 5 gwiazdek" role="img">★★★★★</span>

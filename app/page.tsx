@@ -6,18 +6,20 @@ import { MotionConfig } from "motion/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Arrow, Overline, Wordmark } from "./ui";
+import { Arrow, Overline } from "./ui";
 import Navigation from "./Navigation";
 import Hero from "./Hero";
 import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
 import FurniturePlan from "./FurniturePlans";
-import Materials from "./Materials";
+import StudioFooter from "./StudioFooter";
+import AnimatedContent from "./bits/AnimatedContent";
+import BlurText from "./bits/BlurText";
 import Process from "./Process";
 import Guide from "./Guide";
 import Quote, { type Draft } from "./Quote";
-import { phone, phoneLabel, services, roomPreset, finishes, sideboard, type QuotePreset } from "./data";
+import { phone, phoneLabel, services, roomPreset, showReviews, sideboard, type QuotePreset } from "./data";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -40,16 +42,16 @@ function Studio() {
   }, { scope: section });
 
   return <section id="o-nas" ref={section} className="studio section">
-    <div className="portrait">
+    <AnimatedContent className="portrait" distance={0} duration={.92} wipe="up">
       <Image src="/images/studio.webp" alt="Dłoń stolarza odmierzającego ołówkiem długość deski orzechowej" width={1000} height={1250} unoptimized/>
-    </div>
-    <div>
+    </AnimatedContent>
+    <AnimatedContent distance={24} duration={.65}>
       <Overline>O nas</Overline>
       <h2><span>Wygoda</span> <span>zaczyna</span> <span>się od</span> <span><em>proporcji.</em></span></h2>
       <p>Wysokość blatu poczujesz przy krojeniu warzyw. Głębokość szafy docenisz, gdy powiesisz w niej zimowy płaszcz.</p>
       <p>W Proportio Studio właśnie takie codzienne sytuacje pomagają nam dobrać wymiary mebli, układ półek i sposób otwierania frontów. Każdy projekt zaczynamy od rozmowy o tym, jak mieszkasz.</p>
       <a className="text-link" href="#wspolpraca">Zobacz, jak pracujemy <Arrow direction="down"/></a>
-    </div>
+    </AnimatedContent>
   </section>;
 }
 
@@ -59,14 +61,20 @@ function ServiceDrawing({ selected, inline = false }: { selected: number | null;
     const media = gsap.matchMedia();
     const layout = inline ? "(max-width: 760px)" : "(min-width: 761px)";
     media.add(`${layout} and (prefers-reduced-motion: no-preference)`, () => {
-      const paths = plan.current!.querySelectorAll<SVGGeometryElement>("path,rect,circle,ellipse");
+      const paths = Array.from(plan.current!.querySelectorAll<SVGGeometryElement>("path,rect,circle,ellipse"));
+      const layer = (name:string) => paths.filter(el => (el.closest("[data-layer]")?.getAttribute("data-layer") ?? "details") === name);
       const length = (_index: number, element: SVGGeometryElement) => element.getTotalLength();
-      gsap.timeline({
+      const timeline = gsap.timeline({
         scrollTrigger: { trigger: plan.current, start: "top 94%", once: true },
-      })
-        .fromTo(paths, { strokeDasharray: length, strokeDashoffset: length, opacity: .1 },
-          { strokeDashoffset: 0, opacity: 1, duration: .65, stagger: { amount: .35 }, ease: "power2.out", clearProps: "strokeDasharray,strokeDashoffset,opacity" })
-        .from("text", { opacity: 0, duration: .35, stagger: .045 }, "-=.35");
+      });
+      for (const [phase, name] of ["case", "details", "dimensions"].entries()) {
+        const elements = layer(name);
+        if (!elements.length) continue;
+        timeline.fromTo(elements, { strokeDasharray:length, strokeDashoffset:length, opacity:0 },
+          { strokeDashoffset:0, opacity:1, duration:.46, stagger:{amount:.2}, ease:"power2.out",
+            clearProps:"strokeDasharray,strokeDashoffset,opacity" },phase*.3);
+      }
+      timeline.from("text", { opacity:0, duration:.3, stagger:.04 },.98);
     });
     return () => media.revert();
   }, { scope: plan, dependencies: [selected], revertOnUpdate: true });
@@ -101,6 +109,7 @@ function Offer({ quote, selected, setSelected }: {
           </div>
         </div>)}
     </div>
+    <Brands />
   </section>;
 }
 
@@ -108,28 +117,40 @@ export default function Page() {
   const [room, setRoom] = useState(0);
   const [reel, setReel] = useState(0);
   const [service, setService] = useState<number | null>(0);
-  const [finish, setFinish] = useState(1);
+  const [galleryRequested, requestGallery] = useState(false);
+  const [pinnedReel, setPinnedReel] = useState(false);
+  const preference = useRef<QuotePreset | null>(null);
+  function selectRoom(index: number) {
+    setRoom(index);
+    setReel(index);
+    setPinnedReel(true);
+    preference.current = roomPreset(index);
+  }
   const [draft, setDraft] = useState<Draft | null>(null);
-  const saved = useRef(new Map<string, Draft>());
+  const [saved] = useState(() => new Map<string, Draft>());
 
   function open(preset?: QuotePreset) {
-    const type = preset?.type ?? saved.current.get("last")?.type ?? services[0][0];
-    const existing = saved.current.get(type);
-    const inspiration = preset?.inspiration ?? existing?.inspiration;
-    setDraft({ town: "", size: "", details: "", ...existing, type, inspiration });
+    const target = preset ?? preference.current ?? {type: services[0][0]};
+    const existing = saved.get(target.type);
+    const changed = target.inspiration && target.inspiration.id !== existing?.inspiration?.id;
+    setDraft({
+      town: "", size: "", details: "", answers: {}, step: 1,
+      ...existing, ...target,
+      ...(changed ? {step: 1} : {}),
+    });
   }
 
   function close(value: Draft) {
-    saved.current.set(value.type, value);
-    saved.current.set("last", value);
+    saved.set(value.type, value);
+    preference.current = {type: value.type, inspiration: value.inspiration};
     setDraft(null);
   }
 
   function openForSection(section: string) {
     if (section === "start") return open(roomPreset(room));
     if (section === "realizacje") return open(roomPreset(reel));
-    if (section === "materialy") return open({type: services[0][0], inspiration: finishes[finish]});
     if (section === "oferta" && service !== null) return open({type: services[service][0]});
+    if (section === "wspolpraca") return open(sideboard);
     open();
   }
 
@@ -137,34 +158,34 @@ export default function Page() {
     <a className="skip" href="#start">Przejdź do treści</a>
     <Navigation quote={openForSection}/>
     <main>
-      <Hero index={room} onSelect={setRoom} quote={() => openForSection("start")} />
+      <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} quote={() => openForSection("start")} />
       <Studio />
-      <Offer selected={service} setSelected={setService} quote={() => openForSection("oferta")} />
-      <Brands />
-      <Gallery index={reel} onSelect={setReel} suspended={!!draft} quote={() => openForSection("realizacje")} />
-      <Materials selected={finish} onSelect={setFinish} quote={() => openForSection("materialy")} />
+      <Offer selected={service} setSelected={index=>{
+        setService(index);
+        if(index!==null) preference.current = {type:services[index][0]};
+      }} quote={() => openForSection("oferta")} />
+      <Gallery requested={galleryRequested} index={reel} pinned={pinnedReel} onSelect={(index, manual) => {
+        setReel(index);
+        if (manual) {
+          setPinnedReel(true);
+          preference.current = roomPreset(index);
+        }
+      }} suspended={!!draft} quote={() => openForSection("realizacje")} />
       <Process quote={() => open(sideboard)} />
-      <Reviews />
+      {showReviews && <Reviews />}
       <Guide quote={() => open()} />
     </main>
     <footer id="kontakt">
       <div className="contact section">
         <Overline>Kontakt</Overline>
-        <h2>Porozmawiajmy<br/><em>o Twoim wnętrzu.</em></h2>
+        <h2>Porozmawiajmy<em className="blur-title"><BlurText text="o Twoim wnętrzu." delay={55} stepDuration={.21} animateBy="words"/></em></h2>
         <div className="actions">
           <button className="btn filled" onClick={() => open()} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
           <a className="phone" href={"tel:"+phone}>{phoneLabel}</a>
         </div>
       </div>
-      <div className="footer-line">
-        <Wordmark />
-        <div className="social">
-          <a href="https://www.instagram.com/proportioeu/" target="_blank" rel="noopener noreferrer">Instagram <Arrow direction="out"/></a>
-          <a href="https://www.tiktok.com/@proportioeu" target="_blank" rel="noopener noreferrer">TikTok <Arrow direction="out"/></a>
-        </div>
-        <a href="#start" className="circle" aria-label="Wróć na górę"><Arrow direction="up"/></a>
-      </div>
+      <StudioFooter/>
     </footer>
-    {draft && <Quote initial={draft} close={close}/>}
+    {draft && <Quote drafts={saved} initial={draft} close={close}/>}
   </MotionConfig>;
 }

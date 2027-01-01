@@ -50,15 +50,19 @@ function Timeline({ player }: { player: RefObject<HTMLVideoElement | null> }) {
 
 type Props = {
   index: number;
-  onSelect: (i: number) => void;
+  onSelect: (i: number, manual: boolean) => void;
+  pinned: boolean;
+  requested: boolean;
   suspended: boolean;
   quote: () => void;
 };
 
-export default function Gallery({ index, onSelect, suspended, quote }: Props) {
+export default function Gallery({ index, onSelect, suspended, quote, pinned, requested }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLVideoElement>(null);
-  const [near, setNear] = useState(false);
+  const [approached, setNear] = useState(false);
+  // A direct visit can precede the observer callback during anchor navigation.
+  const near = requested || approached;
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -66,11 +70,11 @@ export default function Gallery({ index, onSelect, suspended, quote }: Props) {
   const manual = useRef(true);
 
   function choose(i: number) {
-    if (index === i) return;
+    if (index === i) return onSelect(i, true);
     if (manual.current) setPaused(true);
     setFailed(false);
     setAnnouncement(`Rolka ${i + 1} z ${reels.length}. ${reels[i].name}. ${reels[i].title}.`);
-    onSelect(i);
+    onSelect(i, true);
   }
 
   function move(delta: number) {
@@ -79,6 +83,11 @@ export default function Gallery({ index, onSelect, suspended, quote }: Props) {
   const swipe = useSwipe(move);
 
   useEffect(() => {
+    function handleAnchor() {
+      if (["#projekty", "#realizacje"].includes(location.hash)) setNear(true);
+    }
+    handleAnchor();
+    window.addEventListener("hashchange", handleAnchor);
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const syncMotion = () => {
@@ -108,6 +117,7 @@ export default function Gallery({ index, onSelect, suspended, quote }: Props) {
     loader.observe(stage.current!);
     document.addEventListener("visibilitychange", syncVisibility);
     return () => {
+      window.removeEventListener("hashchange", handleAnchor);
       preference.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", syncVisibility);
       menu.disconnect();
@@ -129,6 +139,8 @@ export default function Gallery({ index, onSelect, suspended, quote }: Props) {
       video.pause();
     };
   }, [index, near, visible, paused, failed, suspended]);
+
+  useEffect(() => { setFailed(false); }, [index]);
 
   function toggle() {
     if (failed) {
@@ -181,10 +193,10 @@ export default function Gallery({ index, onSelect, suspended, quote }: Props) {
             muted playsInline preload={near && !paused ? "metadata" : "none"}
             aria-label={`${film.alt}. Animacja składania ${film.assembly}.`}
             onEnded={() => {
-              if (manual.current) setPaused(true);
+              if (manual.current || pinned || stage.current?.closest("section")?.matches(":focus-within")) setPaused(true);
               else {
                 setAnnouncement("");
-                onSelect(wrap(index + 1));
+                onSelect(wrap(index + 1), false);
               }
             }}
             onError={() => setFailed(true)}>

@@ -1,22 +1,37 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Arrow, Modal, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
+import { RoomTrace } from "./RoomTrace";
 import { rooms } from "./data";
 
 type Props = {
   index: number;
   onSelect: (i: number) => void;
   quote: () => void;
+  visitGallery: () => void;
 };
 
-export default function Hero({ index, onSelect, quote }: Props) {
+export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [hotspot, setHotspot] = useState<number | null>(null);
+  const [pinned, setPinned] = useState(false);
   const reduced = useReducedMotion();
   const room = rooms[index];
 
+  // Decode only the image the visitor is about to select.
+  const upcoming = useRef<HTMLImageElement | null>(null);
+  function prepare(i: number) {
+    if (i === index || upcoming.current?.getAttribute("src") === rooms[i].src) return;
+    if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    const image = new window.Image();
+    image.src = rooms[i].src;
+    upcoming.current = image;
+    void image.decode().catch(() => { if (upcoming.current === image) upcoming.current = null; });
+  }
+
   function show(next: number) {
+    setPinned(false);
     onSelect(next);
     setHotspot(null);
   }
@@ -43,14 +58,20 @@ export default function Hero({ index, onSelect, quote }: Props) {
     <div className="backdrop">
       <AnimatePresence initial={false}>
         <motion.div key={room.src} className={"scene scene-"+index}
-          initial={{ opacity: 0, scale: reduced ? 1 : 1.045 }}
+          initial={{ opacity: 0, scale: reduced ? 1 : 1.015 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, transition: { delay: reduced ? 0 : .65, duration: 0 } }}
-          transition={{ duration: reduced ? 0 : .65, scale: { duration: reduced ? 0 : 1.6, ease: [.22, .61, .36, 1] } }}>
+          exit={{ opacity: 0, transition: { delay: reduced ? 0 : .48, duration: 0 } }}
+          transition={{ duration: reduced ? 0 : .48, scale: { duration: reduced ? 0 : .52, ease: [.22, .61, .36, 1] } }}>
           <Image unoptimized src={room.src} alt={room.alt} fill loading="eager" fetchPriority="high"/>
+          <RoomTrace index={index} pinned={pinned}/>
         </motion.div>
       </AnimatePresence>
     </div>
+    <button className="toggle-trace" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4l9 5v10"/>
+      </svg>{pinned ? "Ukryj rysunek" : "Rysunek"}
+    </button>
     <button className="show-details" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog">
       <span className="plus" aria-hidden="true" /> Detale
     </button>
@@ -61,11 +82,11 @@ export default function Hero({ index, onSelect, quote }: Props) {
         <p>{room.body}</p>
       </div>
       <div className="actions">
-        <a className="btn filled" href="#realizacje">Zobacz realizacje <Arrow /></a>
+        <a className="btn filled" href="#realizacje" onClick={visitGallery}>Zobacz realizacje <Arrow /></a>
         <a className="btn outline" href="#oferta">Poznaj ofertę</a>
       </div>
     </div>
-    <div className="markers" key={room.name}>
+    <div hidden={pinned} className="markers" key={room.name}>
       {room.details.map(({x, y, title, text}, n) =>
         <div className="marker" style={{left: x+"%", top: y+"%"}} key={title}>
           <button type="button" aria-label={title} aria-expanded={hotspot === n} aria-controls={`detail-${n}`}
@@ -83,6 +104,7 @@ export default function Hero({ index, onSelect, quote }: Props) {
       <div className="thumbnails" role="group" aria-label="Wybierz wnętrze">
         {rooms.map((r, i) =>
           <button type="button" key={r.id} aria-current={index === i ? "true" : undefined}
+            onPointerEnter={()=>prepare(i)} onFocus={()=>prepare(i)}
             aria-label={`Pokaż projekt: ${r.name}`} onClick={() => show(i)}>
             <Image src={r.src} alt="" width={100} height={60} sizes="(max-width: 760px) 48px, 90px" fetchPriority="low"/>
           </button>)}

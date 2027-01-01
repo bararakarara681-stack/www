@@ -37,11 +37,12 @@ export default function Blueprint() {
       strokeLinecap="round"
     >
       <g transform="matrix(1 -.354 0 1 157 155)">
-        {/* Side panel, upper frame and front stiles */}
+        <g data-layer="case">
         <path d="M-61-49 0 0v293l-61-49Z" fillOpacity=".03" />
         <path d="M-61-49h257L257 0H0Z M-49-44 0-5h245l-49-39Z" fillRule="evenodd" fillOpacity=".25" />
         <path d="M196-44v16H-29M196-28l29 23M-61-44 0 5M-61 239 0 288" fill="none" strokeWidth=".8" />
         <path d="M0 0h257v293H0ZM5 5v283h88V5ZM98 5v283h154V5Z" fillRule="evenodd" fillOpacity=".18" />
+        </g>
         {/* Upper doors */}
         <g fillOpacity=".07">
           <rect x="7" y="7" width="40.5" height="43" />
@@ -82,7 +83,7 @@ export default function Blueprint() {
         </g>
       </g>
       {/* Dimension lines */}
-      <g fill="none" strokeWidth=".85">
+      <g data-layer="dimensions" fill="none" strokeWidth=".85">
         <path d="M96 115V94M353 24V3M96 104l257-91" />
         <path d="M83 128H58M83 421H58M69 128v293" />
         <path d="M96 432v24m61 3v24m95-58v24m162-81v24M96 445l61 27 257-91" />

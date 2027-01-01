@@ -23,28 +23,34 @@ npm run start
 
 Domyślny port to 3000. Na Vercel wystarczy preset Next.js i katalog główny tego projektu. Strona nie wymaga kluczy API ani bazy danych.
 
+## Wersja pokazowa
+
+Ustaw `NEXT_PUBLIC_STUDIO_PREVIEW=true` przed `npm run build` lub `npm run dev`, aby wyświetlić oznaczone przykładowe opinie i tymczasowe dane firmy. Wersja bez tej flagi pomija przykłady, nieaktywne odnośniki i brakujące dane. Po zmianie flagi wykonaj nowy build.
+
+Lokalne adaptacje React Bits w `app/bits` pochodzą z [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits/tree/main/src/ts-default). Komponenty AnimatedContent, BlurText i Stepper są częścią strony. Zachowaj [licencję MIT + Commons Clause](app/bits/LICENSE.md). Ikony w Stepperze pochodzą z projektu.
+
 ## Materiały przed publikacją
 
 - `app/Reviews.tsx` zawiera wyłącznie przykładowe karty z oznaczeniem przy każdej opinii. Przed publicznym wdrożeniem zastąp je autentycznymi recenzjami z potwierdzonego źródła lub ukryj sekcję wraz z odnośnikiem w menu. Integracja z Google nie jest włączona.
 - `public/images` zawiera wygenerowane wizualizacje i ilustracyjne ujęcie pracy przy drewnie. Treść, opisy alternatywne i pozycje znaczników dla wnętrz są w `app/data.ts`. Po wymianie zdjęć dopasuj też oznaczenia materiałów i kadry na telefonie w pierwszej sekcji.
 - `public/proportio.svg` i `app/Blueprint.tsx` odtwarzają motywy przesłanej identyfikacji. W `public/brands` są robocze, jednokolorowe odpowiedniki znaków marek. Do publikacji użyj zatwierdzonych plików. Proporcje i kolejność można zmienić w `app/Brands.tsx`.
-- Telefon jest w `app/data.ts`, profile społecznościowe w `app/page.tsx`, domena w metadanych `app/layout.tsx`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
+- Telefon, dane firmy i profile społecznościowe są w `app/data.ts`. W obiekcie `company` uzupełnij `legalName`, `address`, `email`, `nip` oraz `socials.Facebook`. Domena znajduje się w metadanych `app/layout.tsx`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
 
 ## Filmy w sekcji Realizacje
 
 W `public/reels/` są cztery demonstracyjne rolki MP4 z animacjami składania mebli oraz klatki początkowe WebP. Wymień pliki parami pod istniejącymi nazwami (`kuchnia`, `garderoba`, `salon`, `lazienka`). Zalecane proporcje to 9:16, kodek H.264, 10–15 sekund na rolkę. Odtwarzacz jest wyciszony. W przypadku wypowiedzi w filmie dodaj napisy. Uaktualnij nazwy i opisy w tablicy `rooms` w `app/data.ts` i zmień podpis „Rolki demonstracyjne” po dodaniu autentycznych nagrań.
 
-W pobliżu galerii strona ładuje źródło tylko bieżącej rolki i podglądy WebP. Odtwarzanie rozpoczyna się w widocznej sekcji, a kolejny film startuje po zakończeniu bieżącego. Numer wybiera rolkę, suwak zmienia czas odtwarzania. Otwarcie mobilnego menu lub wyceny wstrzymuje film. W trybie ograniczonego ruchu każdy film wymaga ręcznego uruchomienia. Slider obsługuje gest poziomy, pauzę i klawisze strzałek. Sekcja jest dostępna przez `#realizacje` i poprzedni odnośnik `#projekty`.
+W pobliżu galerii strona ładuje źródło tylko bieżącej rolki i podglądy WebP. Odtwarzanie rozpoczyna się w widocznej sekcji, a kolejny film startuje po zakończeniu bieżącego tylko podczas swobodnego oglądania. Ręczny wybór wnętrza lub przejście z pierwszego ekranu do galerii zatrzymuje rotację. Numer wybiera rolkę, suwak zmienia czas odtwarzania. Otwarcie mobilnego menu lub wyceny wstrzymuje film. W trybie ograniczonego ruchu każdy film wymaga ręcznego uruchomienia. Slider obsługuje gest poziomy, pauzę i klawisze strzałek. Sekcja jest dostępna przez `#realizacje` i poprzedni odnośnik `#projekty`.
 
 ## Nawigacja i oferta
 
 Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Przejście do innego wnętrza zmienia opis, detale oraz kontekst wyceny. Na telefonie menu pozwala też zadzwonić do studia. Sekcja `#oferta` pokazuje rysunki dopasowane do siedmiu rodzajów zabudowy, na małym ekranie bezpośrednio w rozwiniętej pozycji.
 
-## Porównanie i wycena
+## Zapytanie o wycenę
 
-Sekcja `#materialy` porównuje trzy wizualizacje tej samej kuchni. Suwak można przesuwać dotykiem, myszą albo strzałkami. Po lewej pozostaje poprzednie wykończenie, a po prawej pojawia się aktualnie wybrane. Dane wariantów są w `finishes` w `app/data.ts`. Wymieniając wizualizacje, zachowaj takie samo kadrowanie.
+Trzy kroki prowadzą od wyboru zabudowy i inspiracji przez pytania o potrzeby po podgląd wiadomości. Użyj przycisku „Wstecz” do edycji. Szkice zawierają odpowiedzi, inspirację i krok, osobno dla każdego rodzaju zabudowy. Wymiary z ilustracji nie są przepisywane do wiadomości.
 
-Przyciski wyceny w ofercie, przy filmach i wariantach wypełniają zapytanie w kontekście wybranej zabudowy. Inspirację można usunąć. Wymiary, miejscowość i szczegóły są opcjonalne. Zapytanie pozostaje w pamięci otwartej strony do jej odświeżenia, osobno dla każdego rodzaju zabudowy. Nie ma połączenia z CRM ani wysyłki do studia bez udziału klienta. Sekcja `#pytania` zawiera wskazówki do pomiaru i zdjęć.
+Przyciski wyceny w ofercie, przy filmach i etapach współpracy wypełniają zapytanie w kontekście wybranej zabudowy. Inspirację można usunąć. Wymiary, miejscowość i szczegóły są opcjonalne. Zapytanie pozostaje w pamięci otwartej strony do jej odświeżenia, osobno dla każdego rodzaju zabudowy. Nie ma połączenia z CRM ani wysyłki do studia bez udziału klienta. Sekcja `#pytania` zawiera wskazówki do pomiaru i zdjęć.
 
 ## Proces współpracy
 

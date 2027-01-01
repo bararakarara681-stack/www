@@ -5,26 +5,22 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
 });
 
-test("inspiracja z wykończenia, podgląd SMS i zachowanie szkicu", async ({ page }) => {
-  const section = page.locator("#materialy");
-  await section.scrollIntoViewIfNeeded();
-  const divider = section.getByRole("slider");
-  await divider.press("ArrowRight");
-  await expect(divider).toHaveValue("46");
-  await section.getByLabel("Oliwka", { exact: true }).check();
-  await expect(divider).toHaveAttribute("aria-valuetext", "Dąb 45%, Oliwka 55%");
-  await section.getByText("Pokaż wybrany wariant").click();
-  await expect(divider).toHaveCount(0);
-  const open = section.getByText("Zapytaj o ten wariant");
+test("inspiracja z garderoby, podgląd SMS i zachowanie szkicu", async ({ page }) => {
+  await page.getByLabel("Pokaż projekt: Garderoba").click();
+  await page.locator(".intro .filled").click();
+  await expect(page.locator("video")).toHaveAttribute("src","/reels/garderoba.mp4");
+  const open = page.locator("header .quote");
   await open.click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("Oliwka i kwarc");
+  await expect(dialog).toContainText("Miejsce na wszystko");
+  await dialog.getByText("Dalej").click();
+  await dialog.getByLabel("Drzwi").selectOption("Uchylne");
   await dialog.getByLabel("Miejscowość").fill("Łódź");
   await dialog.getByLabel("Przybliżone wymiary").fill("240 × 315 cm");
   await dialog.getByLabel("Szczegóły projektu").fill("Blat & szafki #2");
   await dialog.getByText("Podgląd wiadomości").click();
   const message = await dialog.locator(".message-preview p").innerText();
-  for (const fragment of ["Oliwka i kwarc", "Łódź", "240 × 315 cm", "Blat & szafki #2"]) {
+  for (const fragment of ["Miejsce na wszystko", "Drzwi — Uchylne", "Łódź", "240 × 315 cm", "Blat & szafki #2"]) {
     expect(message).toContain(fragment);
   }
   const link = await dialog.getByRole("link", { name: "Otwórz SMS" }).getAttribute("href");
@@ -33,9 +29,11 @@ test("inspiracja z wykończenia, podgląd SMS i zachowanie szkicu", async ({ pag
   await expect(dialog).toHaveCount(0);
   await expect(open).toBeFocused();
   await open.click();
+  await dialog.getByText("Wstecz").click();
   await expect(dialog.getByLabel("Miejscowość")).toHaveValue("Łódź");
+  await dialog.getByText("Wstecz").click();
   await dialog.getByLabel("Usuń inspirację z wyceny").click();
-  await expect(dialog).not.toContainText("Oliwka i kwarc");
+  await expect(dialog.locator(".chosen-finish")).toHaveCount(0);
 });
 
 test("wycena z aktualnej rolki i ręczne odtwarzanie przy ograniczeniu ruchu", async ({ page }) => {
@@ -69,9 +67,9 @@ test("menu i wycena nawiązują do wybranego wnętrza", async ({page}, testInfo)
   await expect(page.getByLabel("Rodzaj zabudowy")).toHaveValue("Meble do salonu");
   await page.keyboard.press("Escape");
   if (testInfo.project.name === "Mobile") await page.getByLabel("Otwórz menu").click();
-  await page.locator("nav").getByText("Materiały").click();
-  await expect(page).toHaveURL(/#materialy$/);
-  await expect(page.locator("nav a[href='#materialy']")).toHaveAttribute("aria-current", "location");
+  await page.locator("nav").getByText("FAQ").click();
+  await expect(page).toHaveURL(/#pytania$/);
+  await expect(page.locator("nav a[href='#pytania']")).toHaveAttribute("aria-current", "location");
 });
 
 test("przewodnik pomiarowy i dostępność strony oraz formularza", async ({ page }) => {
@@ -88,7 +86,7 @@ test("przewodnik pomiarowy i dostępność strony oraz formularza", async ({ pag
 
 test("automatyczne przełączanie rolek i pauza poza ekranem", async ({page}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.locator(".intro .filled").click();
+  await page.locator("#realizacje").evaluate(el=>el.scrollIntoView({behavior:"instant"}));
   const video = page.locator(".playing video");
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
   await video.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - .3; });
@@ -202,8 +200,10 @@ test("rysunek oferty, wycena właściwego mebla i ręczne kopiowanie SMS", async
   await offer.locator(".answer:not([inert])").getByRole("button", { name: "Zapytaj o wycenę" }).click();
   const form = page.getByRole("dialog");
   await expect(form.getByLabel("Rodzaj zabudowy")).toHaveValue("Zabudowy przedpokoju");
+  await form.getByText("Dalej").click();
   await form.getByLabel("Szczegóły projektu").fill("Ławka z szufladą na buty. ".repeat(24));
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await form.getByText("Podgląd wiadomości").click();
   const copy = form.getByRole("button", { name: "Kopiuj tekst" });
   await expect(copy).toBeInViewport();
   await copy.click();
@@ -236,17 +236,52 @@ test("jedno źródło filmu, przewijanie i wybór rolki po numerze", async ({ pa
   await expect(video).toHaveAttribute("src", "/reels/lazienka.mp4");
 });
 
-test("przy końcach suwaka widać podpis właściwego materiału i cały uchwyt", async ({ page }) => {
-  const region = page.locator(".comparison");
-  const slider = region.getByRole("slider");
-  const labels = region.locator(".comparison-labels span");
-  for (const key of ["Home", "End"]) {
-    await slider.press(key);
-    await expect(labels.nth(key === "Home" ? 0 : 1)).toBeHidden();
-    await expect(labels.nth(key === "Home" ? 1 : 0)).toBeVisible();
-    const frame = (await region.boundingBox())!;
-    const handle = (await region.locator(".comparison-handle svg").boundingBox())!;
-    expect(handle.x).toBeGreaterThanOrEqual(frame.x);
-    expect(handle.x + handle.width).toBeLessThanOrEqual(frame.x + frame.width);
+test("rysunek i wycena zachowują wybrane wnętrze po zakończeniu filmu", async ({page})=>{
+  await expect(page.locator("#materialy")).toHaveCount(0);
+  for (const [i,id] of ["kuchnia","garderoba","salon","lazienka"].entries()) {
+    await page.locator(".thumbnails button").nth(i).click();
+    await page.getByRole("button",{name:"Rysunek",exact:true}).click();
+    await expect(page.locator(".room-trace")).toHaveAttribute("data-state","fixed");
+    await page.getByRole("button",{name:"Ukryj rysunek"}).click();
+    await page.locator(".intro .filled").click();
+    await expect(page.locator("video")).toHaveAttribute("src","/reels/"+id+".mp4");
+    await page.locator("video").dispatchEvent("ended");
+    await page.locator("header .quote").click();
+    await expect(page.locator(".chosen-finish img")).toHaveAttribute("src","/images/"+id+".webp");
+    await page.keyboard.press("Escape");
+    await page.locator(".footer-line .circle").click();
   }
+});
+
+test("wszystkie typy mebli mają własne pytania i szkice",async ({page})=>{
+  await page.locator("header .quote").click();
+  const dialog=page.getByRole("dialog");
+  const types=dialog.getByLabel("Rodzaj zabudowy");
+  const labels=["Układ kuchni","Drzwi","Umywalka","Rodzaj mebla","Rodzaj mebla","Stanowiska","Wyposażenie"];
+  for(let i=0;i<7;i++){
+    await types.selectOption({index:i});
+    await dialog.getByText("Dalej").click();
+    const question=dialog.getByLabel(labels[i]);
+    await expect(question).toHaveValue("");
+    await question.selectOption({index:1});
+    await dialog.getByLabel("Przybliżone wymiary").fill("Projekt "+i);
+    await dialog.getByText("Wstecz").click();
+  }
+  await types.selectOption({index:0});
+  await dialog.getByText("Dalej").click();
+  await expect(dialog.getByLabel("Przybliżone wymiary")).toHaveValue("Projekt 0");
+  await expect(dialog.getByLabel("Układ kuchni")).toHaveValue("Jedna ściana");
+});
+
+test("świadomy wybór zatrzymuje rotację przy włączonych animacjach", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.getByLabel("Pokaż projekt: Salon").click();
+  await page.locator(".intro .filled").click();
+  const video=page.locator("video");
+  await expect.poll(()=>video.evaluate((v:HTMLVideoElement)=>v.currentTime)).toBeGreaterThan(0);
+  await video.evaluate((v:HTMLVideoElement)=>{ v.currentTime=v.duration-.25; });
+  await expect(video).toHaveJSProperty("ended", true);
+  await expect(video).toHaveAttribute("src","/reels/salon.mp4");
+  await page.locator(".reel-quote").click();
+  await expect(page.getByRole("dialog")).toContainText("Domowa biblioteka");
 });

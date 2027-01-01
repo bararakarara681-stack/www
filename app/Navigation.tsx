@@ -1,8 +1,10 @@
+import { motion, useScroll } from "motion/react";
 import { useEffect, useState } from "react";
 import { nav, phone, phoneLabel } from "./data";
 import { Arrow, Wordmark } from "./ui";
 
 export default function Navigation({ quote }: { quote: (section: string) => void }) {
+  const { scrollYProgress } = useScroll();
   const [active, setActive] = useState("start");
   const [atEnd, setAtEnd] = useState(false);
   const current = atEnd ? "kontakt" : active;
@@ -14,7 +16,7 @@ export default function Navigation({ quote }: { quote: (section: string) => void
     // Keep a narrow activation band just below the header, even on ultrawide screens.
     const tracker = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id === "pytania" ? "kontakt" : entry.target.id);
+        if (entry.isIntersecting) setActive(entry.target.id);
       }
     }, { rootMargin: "-29% 0px -69% 0px" });
     document.querySelectorAll("main > section[id], footer").forEach(section => tracker.observe(section));
@@ -75,6 +77,7 @@ export default function Navigation({ quote }: { quote: (section: string) => void
           <span><span className="full">Zapytaj o wycenę</span><span className="short">Wycena</span></span><Arrow direction="out" />
         </button>
       </div>
+      <motion.div className="page-progress" aria-hidden="true" style={{ scaleX: scrollYProgress }}/>
     </header>
   </>;
 }

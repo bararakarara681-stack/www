@@ -91,3 +91,33 @@
   .dialog form { overflow-y: auto }
   .fields { overflow: visible }
 }
+
+.dialog h2:focus { outline:none }
+.dialog h2 span { display:block; font:500 11px/1.6 var(--body); color:var(--gold); letter-spacing:.2em; text-transform:uppercase; margin:4px 0 10px }
+.dialog :global(.stepper) { color:var(--ivory) }
+.dialog :global(.stepper__pane) { padding: 5px 3px 12px }
+.dialog :global(.stepper__bar) { min-height:44px }
+.dialog :global(.stepper__bar-track) { background:#ffffff47 }
+.dialog :global(.stepper__bar-fill) { background:var(--gold) }
+.dialog :global(.actions) { gap:12px }
+.back,.suggestion,.footer a[href^="tel"] { color:var(--gold); min-height:44px; text-decoration:underline; text-underline-offset:4px }
+.suggestion { font-size:14px; text-align:left; margin-top:10px }
+.options { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr)); gap:0 14px }
+.options select { margin-top:6px; min-width:0 }
+.options label { min-width:0 }
+.photo { width:100%; object-fit:cover; object-position:60% 58%; margin-bottom:12px }
+@media(max-width:510px) {
+  .dialog :global(.actions) { gap:8px }
+  .dialog :global(.btn) { font-size:14px; gap:4px; padding-inline:8px; min-height:46px }
+  .dialog :global(.btn) svg { width:17px }
+  .back { font-size:14px }
+}
+.dialog :global(.stepper__body) { padding-top:6px }
+.dialog :global(.stepper__viewport) { margin-inline:0 }
+.options label:last-child:nth-child(odd) { grid-column:1/-1 }
+@media(max-width:510px) {
+  .dialog h2 span { margin:0 }
+  .fields .options label { margin-block:7px 0 }
+  .fields .options select { margin-top:3px }
+  .dialog :global(.stepper__body) { padding-top:0 }
+}

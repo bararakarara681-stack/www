@@ -3,7 +3,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
-import { phone } from "./data";
+import { phone, company } from "./data";
 
 const studio = {
   "@context": "https://schema.org",
@@ -12,7 +12,7 @@ const studio = {
   url: "https://www.proportio.eu/",
   logo: "https://www.proportio.eu/proportio.svg",
   telephone: phone,
-  sameAs: ["https://www.instagram.com/proportioeu/", "https://www.tiktok.com/@proportioeu"],
+  sameAs: Object.values(company.socials).filter(Boolean),
 };
 
 export const metadata: Metadata = {

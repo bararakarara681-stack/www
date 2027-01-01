@@ -71,7 +71,8 @@ function Scene({ id }: { id: string }) {
     {photos.map(stage =>
       <Image key={stage.id} alt="" width={1448} height={1086} unoptimized src={`/process/${stage.id}.webp`}
         className={stage.id === (measured ? "pomiar" : id) ? styles.active : undefined}/>)}
-    {measured && <Drawing project={id === "projekt"}/>}
+    {measured && <Drawing key={id} project={id === "projekt"}/>}
+    {id === "montaz" && <div className={styles.overlay}><Drawing project/></div>}
   </div>;
 }
 
@@ -110,7 +111,7 @@ export default function Process({ quote }: { quote: () => void }) {
     </div>
     <div className={styles.story} {...swipe}>
       <Scene id={stages[index].id}/>
-      <div className={styles.copy}>
+      <div className={styles.copy+" process-intro"}>
         <Overline>Jak pracujemy</Overline>
         <h2 id="process-title">Od szkicu <br/><em>do montażu.</em></h2>
         <div className={styles.panels} aria-live="polite" aria-atomic="true">

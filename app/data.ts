@@ -1,14 +1,25 @@
 export const phone = "+48882457584";
 export const phoneLabel = "882 457 584";
 
+export const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "true";
+export const showReviews = preview;
+export const company = {
+  legalName: "", address: "", email: "", nip: "",
+  socials: {
+    Instagram: "https://www.instagram.com/proportioeu/",
+    Facebook: "",
+    TikTok: "https://www.tiktok.com/@proportioeu",
+  }
+};
+
 export const nav = [
   ["start", "Start"],
   ["o-nas", "O nas"],
   ["oferta", "Oferta"],
   ["realizacje", "Realizacje"],
-  ["materialy", "Materiały"],
   ["wspolpraca", "Współpraca"],
-  ["opinie", "Opinie"],
+  ...(showReviews ? [["opinie", "Opinie"]] : []),
+  ["pytania", "FAQ"],
   ["kontakt", "Kontakt"],
 ];
 
@@ -90,38 +101,17 @@ export const rooms = [
   },
 ];
 
-export const finishes = [
-  {
-    label: "Orzech",
-    title: "Orzech i marmur",
-    src: "/images/kuchnia.webp",
-    description: "Wyraźne usłojenie ciemnego orzecha i jasny marmur z ciepłymi żyłkami. Ryflowany front wyspy podkreśla grę światła i cienia.",
-  },
-  {
-    label: "Dąb",
-    title: "Dąb i trawertyn",
-    src: "/images/kuchnia-dab.webp",
-    description: "Jasny dąb i piaskowy trawertyn mają zbliżony odcień. Dzięki temu wysoka zabudowa i wyspa tworzą spokojną całość.",
-  },
-  {
-    label: "Oliwka",
-    title: "Oliwka i kwarc",
-    src: "/images/kuchnia-oliwka.webp",
-    description: "Matowe, oliwkowe fronty zestawiliśmy z blatem w kolorze kości słoniowej. Ciemne drewno i mosiądz dodają wnętrzu ciepła.",
-  },
-];
-
 export type QuotePreset = {
   type: string;
-  inspiration?: { title: string; src: string };
+  inspiration?: { id: string; title: string; src: string };
 };
 
 export const sideboard: QuotePreset = {
   type: services[3][0],
-  inspiration: { title: "Komoda z ryflowanymi frontami i trawertynowym blatem", src: "/process/montaz.webp" },
+  inspiration: { id: "komoda", title: "Komoda z ryflowanymi frontami i trawertynowym blatem", src: "/process/montaz.webp" },
 };
 
 export function roomPreset(index: number): QuotePreset {
-  const { type, title, src } = rooms[index];
-  return { type, inspiration: { title, src } };
+  const { id, type, title, src } = rooms[index];
+  return { type, inspiration: { id, title, src } };
 }

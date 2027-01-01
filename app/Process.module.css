@@ -238,3 +238,9 @@
   .actions { margin-top: 12px }
   .ruler { row-gap: 8px }
 }
+
+/* The cabinet silhouette dissolves into the photographed finish. */
+.scene:has(.overlay) .active { filter:none }
+.overlay { position:absolute; inset:0; pointer-events:none; animation:revealFinish 1.8s both }
+@keyframes revealFinish { 0%,55% { opacity:1 } 100% { opacity:0 } }
+@media(prefers-reduced-motion:reduce) { .overlay { display:none } }

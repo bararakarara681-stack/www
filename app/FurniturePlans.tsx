@@ -9,9 +9,11 @@ function Cabinet({ x, y, w, h, depth = 46, children }: {
   const d = depth;
   const r = d * .8;
   return <g transform={`translate(${x} ${y})`}>
+    <g data-layer="case">
     <path d={`M0 0l-${d} -${r}v${h}L0 ${h}Z`} fill="#201e19"/>
     <path d={`M0 0l-${d} -${r}h${w}L${w} 0Z`} fill="#302920"/>
     <rect width={w} height={h} fill="#191713"/>
+    </g>
     {children}
   </g>;
 }
@@ -149,7 +151,7 @@ export default function FurniturePlan({ service }: { service: number | null }) {
     strokeWidth="1.35" strokeLinejoin="round" strokeLinecap="round">
     <g transform={`matrix(1 -${slope} 0 1 ${(540 - w) / 2} ${(542 - h + slope * w) / 2})`}>
       <Elevation/>
-      <g strokeWidth=".9">
+      <g data-layer="dimensions" strokeWidth=".9">
         <path d={`M0 ${h+12}v36m${w} 0v-36M0 ${h+36}h${w}m-6-4 6 4-6 4M6 ${h+32}l-6 4 6 4`}/>
         <path d={`M-57 -37h-30M-57 ${h-37}h-30M-78 -37v${h}m-4-7 4 7 4-7M-82-30l4-7 4 7`}/>
       </g>

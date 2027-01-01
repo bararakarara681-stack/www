@@ -29,7 +29,7 @@ W `app/ui.tsx` znajdują się znak studia, strzałki, podpis z ornamentem, stero
 </SlideButtons>
 ```
 
-Funkcja `move` otrzymuje krok −1 lub +1. Wybór bezpośredni oznaczamy przez `aria-current`. Zestaw zakładek procesu używa `aria-selected`. Zmiana zdjęcia i etapu jest ręczna. Automatycznie przełączamy tylko rolki. Ustawienie ograniczenia ruchu wstrzymuje ich automatyczny start.
+Funkcja `move` otrzymuje krok −1 lub +1. Wybór bezpośredni oznaczamy przez `aria-current`. Zestaw zakładek procesu używa `aria-selected`. Zmiana zdjęcia i etapu jest ręczna. Rolki zmieniają się automatycznie tylko do chwili wyboru wnętrza. Ustawienie ograniczenia ruchu wstrzymuje ich automatyczny start.
 
 Link służy do przejścia pod adres, a przycisk do zmiany stanu lub otwarcia wyceny. Akcja podstawowa korzysta z klas `btn filled`, dodatkowa z `btn outline`. Kontekstowy przycisk `text-link` przy realizacji zachowuje wybrany rodzaj mebla w szkicu zapytania.
 
@@ -38,3 +38,12 @@ Link służy do przejścia pod adres, a przycisk do zmiany stanu lub otwarcia wy
 Każdy wpis `services` w `app/data.ts` odpowiada tej samej pozycji w `plans` w `app/FurniturePlans.tsx`. Szafa wykorzystuje oryginalny rysunek z `app/Blueprint.tsx`. Nowe rzuty mają pole 500 × 510, wspólną perspektywę i linie wymiarowe. Rysunki są dekoracyjne. Pełną informację o usłudze przekazuje opis przy przycisku.
 
 Weryfikację wykonujemy na komputerze i telefonie, z klawiaturą, dotykiem, ograniczonym ruchem oraz długą wiadomością. Polecenia i lista materiałów do podmiany są w `README.md`.
+
+
+## Ruch i kadrowanie
+
+W widoku komputerowym od 961 px przy precyzyjnym wskaźniku główne sekcje mają minimalną wysokość dostępną pod nawigacją i używają `scroll-snap-type: y proximity`. Sekcje mogą rosnąć wraz z treścią. Na telefonie i przy preferencji ograniczonego ruchu przewijanie jest swobodne.
+
+Cztery kontury w `RoomTrace` korzystają z układu 500 × 281. Zdjęcie i SVG dzielą punkt kadrowania `--crop`. Zmieniając zdjęcie, dopasuj kontur i pozycje punktów do tego samego kadru. W ofercie GSAP rysuje kolejno grupy konstrukcji, detali i wymiarów, a następnie opisy. Po wyborze montażu linie komody zanikają na tle gotowego mebla.
+
+Akcent oliwkowy `--olive` jest przeznaczony do napisów na jasnym lnie. Szampańskie złoto stosujemy na ciemnym orzechu. Na jasnych tłach tekst w kolorze złotym przechodzi w antyczny brąz.

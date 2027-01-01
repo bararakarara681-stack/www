@@ -15,7 +15,11 @@ Wartości wspólne są w `app/globals.css`. Moduły sekcji dziedziczą je przez 
 | `--line`, `--rule-on-light` | Delikatne podziały odpowiednio na ciemnym i jasnym tle. |
 | `--serif`, `--body` | Cormorant Garamond dla tytułów, Geist dla tekstu i sterowania. |
 | `--edge`, `--inset` | Marginesy zewnętrzne nawigacji i wewnętrzne treści. Na telefonie wyrównujemy je do jednej osi. |
-| `--section-space` | Rytm sekcji tekstowych od 84 do 170 px, dostosowany do szerokości ekranu. |
+| `--section-space` | Rytm sekcji tekstowych od 76 do 148 px, dostosowany do szerokości ekranu. |
+| `--title-size`, `--title-gap` | Rozmiar nagłówków sekcji oraz odstęp od podpisu z ornamentem. |
+| `--copy-size`, `--copy-leading` | Rozmiar i interlinia opisów w sekcjach. |
+| `--walnut`, `--paper-light`, `--satin` | Ciemne tło pracowni, rozświetlony papier i satynowy połysk złotych przycisków. |
+| `--shadow-edge`, `--shadow-card`, `--shadow-float`, `--shadow-panel` | Kolejne poziomy cienia dla krawędzi przycisków, kart, pływających kontrolek i okien. |
 | `--header`, `--touch` | Wysokość zwartego nagłówka i przesunięcie kotwicy przewijania oraz minimalny cel dotykowy 44 px. |
 | `--ease` | Krzywa wyhamowania przejść. Przy ograniczeniu ruchu pomijamy animacje ozdobne. |
 

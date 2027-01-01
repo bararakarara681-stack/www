@@ -8,11 +8,11 @@
   padding-right: env(safe-area-inset-right, 0px);
   display: grid;
   color: var(--gold);
-  background: #181410f5;
-  border: 1px solid #e4c69866;
+  background: linear-gradient(165deg, var(--panel), var(--black));
+  border: 1px solid var(--line);
   border-right: 0;
   border-radius: 12px 0 0 12px;
-  box-shadow: 0 3px 14px #120b0626;
+  box-shadow: var(--shadow-float);
   transition: top .35s var(--ease), translate .35s var(--ease);
 }
 :global(body:has(header.open,dialog[open])) .dock { display: none }

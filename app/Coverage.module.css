@@ -1,7 +1,7 @@
 .coverage {
   --gold: var(--dark-gold);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--paper-light);
   padding: clamp(56px, 7svh, 110px) var(--inset);
   display: grid;
   grid-template-columns: 43fr 53fr;
@@ -9,15 +9,15 @@
   gap: 4vw;
   border-top: 1px solid var(--rule-on-light);
 }
+.story :global(.overline) { color: var(--olive) }
 .story h2 {
-  font-size: clamp(48px, 5.18vw, 110px);
+  font-size: var(--title-size);
   margin-bottom: .4em;
 }
 .story em { display: block }
 .story p {
-  font-size: clamp(16px, 1.18vw, 21px);
-  font-weight: 370;
-  line-height: 1.7;
+  font-size: var(--copy-size);
+  line-height: var(--copy-leading);
   max-width: 39ch;
   text-wrap: pretty;
 }
@@ -100,7 +100,6 @@
 @media (max-width: 960px) {
   .coverage { grid-template-columns: 100%; gap: 36px; padding: 72px var(--edge) }
   .story, .atlas { width: min(100%, 590px); justify-self: center }
-  .story h2 { font-size: clamp(42px, 12vw, 64px) }
   .story p { max-width: 48ch }
   .workshop { width: min(100%, 370px) }
 }

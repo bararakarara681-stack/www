@@ -26,7 +26,7 @@
     pointer-events:auto;
     border:1px solid;
   }
-  .call { background:var(--gold); color:var(--black); border-color:#ffe8c7 }
+  .call { background:var(--satin) var(--gold); color:var(--black); border-color:#ffe8c7 }
   .call svg { width:23px; height:23px; stroke-width:1.75 }
   .chat { background:var(--black); color:var(--gold); border-color:var(--gold) }
   .call:focus-visible,.chat:focus-visible { outline:2px solid var(--ivory); outline-offset:2px; box-shadow:0 0 0 6px var(--ink) }
@@ -39,7 +39,7 @@
     border:1px solid var(--line);
     background:var(--panel);
     color:var(--ivory);
-    box-shadow:0 6px 26px #10090545;
+    box-shadow:var(--shadow-panel);
     pointer-events:auto;
   }
   .notice strong { font:500 28px/1.1 var(--serif) }

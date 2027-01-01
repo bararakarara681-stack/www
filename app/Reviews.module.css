@@ -8,9 +8,9 @@
   gap: clamp(32px, 5svh, 64px) 20px;
   padding: clamp(64px, 7svh, 120px) var(--inset);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--paper-light);
 }
-.title :global(.overline) { color: var(--olive); margin-bottom: 20px }
+.title :global(.overline) { color: var(--olive) }
 .title h2 { margin: 0 }
 .track {
   grid-column: 1 / -1;
@@ -18,6 +18,8 @@
   grid-auto-flow: column;
   grid-auto-columns: calc((100% - 2 * var(--gap)) / 3);
   gap: var(--gap);
+  padding-block: 4px 22px;
+  margin-block: -4px -22px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -29,18 +31,22 @@
   flex-direction: column;
   scroll-snap-align: start;
   padding: clamp(24px, 2.4vw, 52px);
-  background: #fcf8f0;
+  background: #fffbf3;
+  box-shadow: var(--shadow-card);
   border: 1px solid var(--rule-on-light);
-  transition: background-color .4s, border-color .4s;
+  transition: background-color .36s, border-color .36s, translate .4s var(--ease);
 }
-.review:is(:hover, :focus-within) { background: #fffdf8; border-color: var(--gold) }
+.review:is(:hover, :focus-within) { background: #fffef9; border-color: var(--gold) }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .review:hover { translate: 0 -3px }
+}
 .label, .author, .controls, .review button { display: flex; align-items: center; gap: 14px }
 .label { color: var(--gold); justify-content: space-between }
 .label small { font-size: 12px; letter-spacing: .04em }
 .review p {
   margin: clamp(24px, 3.2svh, 44px) 0 10px;
-  font-size: clamp(16px, 1.19vw, 22px);
-  line-height: 1.7;
+  font-size: var(--copy-size);
+  line-height: var(--copy-leading);
   text-wrap: pretty;
 }
 .review button {
@@ -77,7 +83,6 @@
 }
 @media (max-width: 840px) {
   .reviews { grid-template-columns: 100%; padding-inline: var(--edge); row-gap: 28px }
-  .title h2 { font-size: clamp(42px, 11vw, 64px) }
   .controls { grid-area: auto; justify-self: center; gap: 12px; padding: 0 }
   .controls :global(.circle) { width: var(--touch); height: var(--touch) }
   .controls :global(.rail) { width: min(220px, 100vw - 164px) }
@@ -90,12 +95,12 @@
 @media (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline:view()) {
     .review {
-      animation: reveal linear both;
+      animation: reveal var(--ease) both;
       animation-timeline: view(block);
       animation-range: entry 0% cover 30%;
     }
     .review:nth-child(2) { animation-range-end: cover 35% }
     .review:nth-child(3) { animation-range-end: cover 40% }
   }
-  @keyframes reveal { from { opacity: .35; translate: 0 14px } }
+  @keyframes reveal { from { opacity: .45; transform: translateY(14px) } }
 }

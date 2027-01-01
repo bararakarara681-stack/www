@@ -1,5 +1,5 @@
 .process {
-  --surface: #120f0c;
+  --surface: var(--black);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -94,10 +94,9 @@
 .panels p {
   margin-top: 18px;
   max-width: 46ch;
-  font-weight: 365;
-  font-size: clamp(16px, 1.18vw, 21px);
-  line-height: 1.72;
-  color: #e2d9ce;
+  font-size: var(--copy-size);
+  line-height: var(--copy-leading);
+  color: var(--secondary);
   text-wrap: pretty;
 }
 .actions {
@@ -204,7 +203,6 @@
   .story { grid-template-rows: auto 1fr }
   .copy { padding-bottom: 34px }
   .copy h2 { font-size: 9.6vw; letter-spacing: -.042em; margin-bottom: 25px }
-  .panels p { font-size: 15px }
   .panels h3 { font-size: 26px }
   .ruler { grid-template-columns: repeat(3, 1fr); row-gap: 18px }
   .ruler button { font-size: 14px; padding: 18px 0 4px; min-height: 46px }
@@ -303,11 +301,9 @@
 .ruler button::before { transition:opacity .32s, transform .38s var(--ease); transform-origin:top }
 .ruler button[aria-selected=true] { color:#ffdfac; font-weight:550 }
 .ruler button[aria-selected=true]::before { transform:scaleY(1.16) }
-.panels p { color:var(--secondary); font-weight:390 }
 .panels h3 { line-height:1.12 }
 @media (max-width:620px) {
-  .panels p { font-size:16px }
-  .copy h2 { font-size:clamp(35px,10.45vw,58px); text-wrap:balance }
+  .copy h2 { font-size:var(--title-size) }
   .ruler button { font-size:clamp(13px,3.55vw,16px) }
 }
 @media (prefers-reduced-motion:no-preference) {

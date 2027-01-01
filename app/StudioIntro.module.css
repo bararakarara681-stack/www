@@ -1,0 +1,57 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  animation: dismiss 0s 3s forwards;
+}
+.screen::before, .screen::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 0;
+  background:
+    radial-gradient(ellipse at right, #39281a 0%, #211811eb 52%, #100c09c9 100%),
+    repeating-linear-gradient(90deg, #130d09, #543922 2px, #281b11 8px, #130e0a 12px);
+  box-shadow: inset -1px 0 #e4c69826;
+}
+.screen::after { inset: 0 0 0 50%; transform: scaleX(-1) }
+.signature {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  width: min(60vw, 220px, 60svh);
+}
+.signature svg, .signature img { height: auto }
+.signature img { animation: inscribe .55s .2s var(--ease) both }
+.guides { opacity: .46; stroke-dasharray: 1; animation: draw .65s ease-out both }
+.letter { stroke-dasharray: 1; animation: draw .6s ease-out both, foil .38s .21s both }
+.spark { transform-origin: 46px 48px; animation: glint .45s .34s both }
+.screen[data-opening=true] { animation: uncover .58s both }
+.screen[data-opening=true]::before { animation: left .5s .08s var(--ease) both }
+.screen[data-opening=true]::after { animation: right .5s .08s var(--ease) both }
+.screen[data-opening=true] .signature { animation: fade .13s ease-out both }
+@keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes foil { from { fill: transparent } to { fill: #f3d7a7 } }
+@keyframes glint { from { transform: scale(0) rotate(-45deg) } 60% { transform: scale(1.25) } }
+@keyframes inscribe { from { opacity: 0; clip-path: inset(0 100% 0 0) } to { opacity: 1; clip-path: inset(0) } }
+@keyframes fade { to { opacity: 0; transform: scale(.96) } }
+@keyframes left { to { translate: -100% 0 } }
+@keyframes right { to { translate: 100% 0 } }
+@keyframes uncover { 80% { opacity: 1 } to { opacity: 0 } }
+@keyframes dismiss { to { visibility: hidden } }
+@media (prefers-reduced-motion: reduce), (scripting: none), print {
+  .screen { display: none }
+}
+:global(html:has(:target)) .screen { display: none }
+@media (scripting: enabled) {
+  .screen[data-opening=false] ~ :global(main .hero .copy > *),
+  .screen[data-opening=false] ~ :global(main .hero .room-trace),
+  .screen[data-opening=false] ~ :global(main .hero .room-trace path) {
+    /* Without hydration the static heading must remain visible after dismiss. */
+    animation-name: none;
+  }
+}

@@ -21,18 +21,6 @@
   transform: translate(calc(-1 * var(--crop)), -50%);
 }
 .halo { filter: blur(4px) }
-.switch {
-  display: grid;
-  place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  color: var(--gold);
-  border-radius: 50%;
-}
-.switch:hover, .switch[aria-pressed=true] {
-  color: var(--ivory);
-  background: #e4c69820;
-}
 @media (prefers-reduced-motion: reduce) {
   .lighting { transition: none }
 }

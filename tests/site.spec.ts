@@ -457,25 +457,60 @@ test("pokaz wnętrz, nocne oświetlenie i zatrzymanie po wyborze", async ({ page
   const hero = page.locator("#start");
   const play = hero.getByRole("button", { name: "Włącz pokaz wnętrz" });
   const pause = hero.getByRole("button", { name: "Wstrzymaj pokaz wnętrz" });
-  const light = hero.getByRole("button", { name: "Oświetlenie nocne" });
+  await expect(hero.getByRole("button", { name: "Oświetlenie nocne" })).toHaveCount(0);
   await expect(play).toBeVisible();
   await expect(hero.locator(".scene")).toHaveCSS("mask-image", "none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(pause).toBeVisible();
-  await expect(light).toHaveAttribute("aria-pressed", "false");
-  await expect(light).toHaveAttribute("aria-pressed", "true");
+  await expect(hero).toHaveAttribute("data-night", "false");
+  await expect(hero).toHaveAttribute("data-night", "true");
   await expect(hero.getByLabel("Pokaż projekt: Kuchnia")).toHaveAttribute("aria-current", "true");
   await expect(hero.locator(".scene-1 img")).toBeVisible({ timeout: 6000 });
   await expect(hero.locator(".scene-1")).not.toHaveCSS("mask-image", "none");
   await expect(hero).toHaveAttribute("data-night", "false");
   await pause.click();
   await expect(play).toBeVisible();
-  await light.click();
-  await expect(hero).toHaveAttribute("data-night", "true");
   await play.click();
   await expect(pause).toBeVisible();
+  await expect(hero).toHaveAttribute("data-night", "true");
   await hero.getByLabel("Pokaż projekt: Salon").click();
   await expect(play).toBeVisible();
   await expect(hero).toHaveAttribute("data-night", "false");
   await expect(hero.locator(".scene-2 img")).toBeVisible();
+});
+
+test("ekran wejściowy czeka na pierwsze zdjęcie i pomija bezpośrednie linki", async ({ page }) => {
+  const intro = page.locator("[data-studio-intro]");
+  await expect(intro).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/images/kuchnia.webp", async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(intro).toBeVisible();
+    await expect(intro).toHaveAttribute("data-opening", "false");
+  } finally {
+    release();
+  }
+  await expect(intro).toHaveCount(0);
+  await expect(page.locator("#start .scene img")).toBeVisible();
+  await page.goto("/?test=anchor#oferta", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeHidden();
+  await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
+test("awaria pobierania skryptów nie zasłania strony ani tekstu hero", async ({page}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route(/\.js(\?.*)?$/, route => route.abort());
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-studio-intro]")).toBeHidden();
+  await expect(page.locator("#start h1")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#start .copy p")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#start .room-trace")).toHaveCSS("opacity", "0");
 });

@@ -134,10 +134,15 @@
 }
 
 /* Keep the current film crisp while the neighbouring covers recede. */
-.gallery :global(.reel) { transition: transform .72s var(--ease), opacity .42s }
+.gallery :global(.reel) {
+  box-shadow: var(--shadow-card);
+  transition: transform .72s var(--ease), opacity .42s, box-shadow .6s var(--ease);
+}
 .gallery :global(.playing) { box-shadow:var(--shadow-panel) }
-.cover { filter:saturate(.6); transition:filter .5s, scale .7s var(--ease) }
-.gallery :global(.reel):hover .cover { filter:none; scale:1.04 }
+.cover { filter:saturate(.78); transition:filter .5s, scale .85s var(--ease) }
+@media (hover: hover) {
+  .gallery :global(.reel):hover .cover { filter:none; scale:1.035 }
+}
 .gallery :global(.reel:not(.playing))::after { background-color:#24140945 }
 .gallery :global(.reel:not(.playing)):hover::after { background-color:transparent }
 .gallery :global(.reel-title) { text-shadow:0 1px 6px #160d06 }

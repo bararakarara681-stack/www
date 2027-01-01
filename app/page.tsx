@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useCallback, useState, useRef } from "react";
 import { MotionConfig } from "motion/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Arrow, Overline, PhoneIcon } from "./ui";
 import Navigation from "./Navigation";
+import StudioIntro from "./StudioIntro";
 import Hero from "./Hero";
 import "./finishing.css";
 import Gallery from "./Gallery";
@@ -96,6 +97,8 @@ function Offer({ quote, selected, setSelected }: {
 }
 
 export default function Page() {
+  const [loading, setLoading] = useState(true);
+  const finishIntro = useCallback(() => setLoading(false), []);
   const [room, setRoom] = useState(0);
   const [reel, setReel] = useState(0);
   const [service, setService] = useState<number | null>(0);
@@ -141,9 +144,10 @@ export default function Page() {
 
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#start">Przejdź do treści</a>
+    {loading && <StudioIntro onFinish={finishIntro}/>}
     <Navigation quote={openForSection}/>
     <main>
-      <Hero index={room} onSelect={selectRoom} onAdvance={setRoom} suspended={!!draft} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
+      <Hero index={room} onSelect={selectRoom} onAdvance={setRoom} suspended={loading || !!draft} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
       <Offer selected={service} setSelected={index=>{
         setService(index);
         if(index!==null) preference.current = {type:services[index][0]};

@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Arrow, Overline, SlideButtons, nextIndex, platformIcons, useSwipe } from "./ui";
-import { LightSwitch, Lighting } from "./Lighting";
+import { Lighting } from "./Lighting";
 import { RoomTrace } from "./RoomTrace";
 import { company, rooms } from "./data";
 
@@ -195,15 +195,12 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
         <Rating platform="Facebook"/>
         <Rating platform="Google"/>
       </div>
-      <div className="hero-switches">
-        <LightSwitch night={night} onChange={setNight}/>
-        <button type="button" className="hero-play" onClick={() => setPlaying(!playing)}
-          aria-label={playing ? "Wstrzymaj pokaz wnętrz" : "Włącz pokaz wnętrz"}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            {playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z"/> : <path d="M7 3v18l14-9z"/>}
-          </svg>
-        </button>
-      </div>
+      <button type="button" className="hero-play" onClick={() => setPlaying(!playing)}
+        aria-label={playing ? "Wstrzymaj pokaz wnętrz" : "Włącz pokaz wnętrz"}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          {playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z"/> : <path d="M7 3v18l14-9z"/>}
+        </svg>
+      </button>
     </div>
     <div className="intro">
       <Overline><span className="room-caption" key={room.id}>{room.name}<span aria-hidden="true"> / </span>{room.title}</span></Overline>

@@ -44,7 +44,9 @@ W pobliżu galerii strona ładuje źródło tylko bieżącej rolki i podglądy W
 
 ## Nawigacja i oferta
 
-Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Automatyczny pokaz wyświetla każde wnętrze przez 3 sekundy w świetle dziennym i kolejne 3 sekundy w trybie nocnym. Następne wnętrze zaczyna się od dnia. Przy wolnym połączeniu czeka na załadowanie kolejnego kadru. Wybór miniatury, gest lub strzałka zatrzymują pokaz. Obok ocen można wznowić pokaz i przełączyć oświetlenie. Średnie ocen aktualizuj ręcznie w `company.ratings` w `app/data.ts`. Po zmianie fotografii dopasuj również ścieżki lamp w `app/Lighting.tsx` i kontury w `app/RoomTrace.tsx`.
+Ekran wejściowy `StudioIntro` odsłania stronę po wczytaniu pierwszego zdjęcia, najpóźniej po 2,8 s od uruchomienia komponentu. Kliknięcie, przewinięcie lub klawisz pomijają animację. Bezpośrednie odnośniki do sekcji i ustawienie ograniczenia ruchu również ją pomijają. Ikony strony znajdują się w `app/icon.svg`, `app/favicon.ico` i `app/apple-icon.png`.
+
+Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Automatyczny pokaz wyświetla każde wnętrze przez 3 sekundy w świetle dziennym i kolejne 3 sekundy w trybie nocnym. Następne wnętrze zaczyna się od dnia. Przy wolnym połączeniu czeka na załadowanie kolejnego kadru. Wybór miniatury, gest lub strzałka zatrzymują pokaz. Przycisk obok ocen pozwala wstrzymać lub wznowić pokaz. Oświetlenie zmienia się automatycznie. Średnie ocen aktualizuj ręcznie w `company.ratings` w `app/data.ts`. Po zmianie fotografii dopasuj również ścieżki lamp w `app/Lighting.tsx` i kontury w `app/RoomTrace.tsx`.
 
 Pokaz zatrzymuje się poza ekranem, w nieaktywnej karcie, przy otwartym menu, podglądzie detalu i wycenie. Przy ograniczeniu ruchu lub oszczędzaniu danych uruchamia się wyłącznie na żądanie. Automatyczna zmiana zdjęcia nie nadpisuje ręcznego wyboru rolki w galerii.
 

@@ -40,6 +40,12 @@ Sekcja `#materialy` porównuje trzy wizualizacje tej samej kuchni. Suwak można 
 
 Przyciski wyceny w ofercie, przy filmach i wariantach wypełniają zapytanie w kontekście wybranej zabudowy. Inspirację można usunąć. Wymiary, miejscowość i szczegóły są opcjonalne. Zapytanie pozostaje w pamięci otwartej strony do jej odświeżenia, osobno dla każdego rodzaju zabudowy. Nie ma połączenia z CRM ani wysyłki do studia bez udziału klienta. Sekcja `#pytania` zawiera wskazówki do pomiaru i zdjęć.
 
+## Proces współpracy
+
+Sekcja `#wspolpraca` w `app/Process.tsx` przedstawia przykładową komodę od pierwszej rozmowy do montażu. Etapy zmienia się przyciskami, gestem w poziomie albo klawiszami strzałek, Home i End na podziałce. Animacje respektują ustawienie ograniczenia ruchu. Przed publikacją potwierdź kolejność etapów, zwłaszcza moment wyceny.
+
+Wygenerowane wizualizacje w `public/process` mają proporcje 4∶3. Pliki `pomiar.webp` i `montaz.webp` pokazują to samo wnętrze. Wymieniając je, dopasuj rysunek w komponencie `Drawing` do kadru o wymiarach 1448 × 1086 oraz opis inspiracji `sideboard` w `app/data.ts`. Wymiary na ilustracji są przykładowe i nie są wpisywane do zapytania.
+
 ## Testy
 
 Po `npm ci` uruchom poniższe polecenia. Testy Playwright uruchamiają własny serwer produkcyjny na porcie 3110, sprawdzają oba rozmiary ekranu i wykonują audyt axe. Na maszynie z już zainstalowanym Chromium można pominąć pobieranie przeglądarki i uruchomić testy przez `CHROMIUM_PATH=/usr/bin/chromium npm test`.

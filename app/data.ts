@@ -7,6 +7,7 @@ export const nav = [
   ["oferta", "Oferta"],
   ["realizacje", "Realizacje"],
   ["materialy", "Materiały"],
+  ["wspolpraca", "Współpraca"],
   ["opinie", "Opinie"],
   ["kontakt", "Kontakt"],
 ];
@@ -113,6 +114,11 @@ export const finishes = [
 export type QuotePreset = {
   type: string;
   inspiration?: { title: string; src: string };
+};
+
+export const sideboard: QuotePreset = {
+  type: services[3][0],
+  inspiration: { title: "Komoda z ryflowanymi frontami i trawertynowym blatem", src: "/process/montaz.webp" },
 };
 
 export function roomPreset(index: number): QuotePreset {

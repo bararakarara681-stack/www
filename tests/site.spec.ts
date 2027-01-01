@@ -97,3 +97,69 @@ test("automatyczne przełączanie rolek i pauza poza ekranem", async ({page}) =>
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(video).toHaveJSProperty("paused", true);
 });
+
+test("etapy współpracy, klawiatura i wycena komody", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "Mobile") await page.getByLabel("Otwórz menu").click();
+  const link = page.locator("nav").getByText("Współpraca");
+  await link.click();
+  await expect(page).toHaveURL(/#wspolpraca$/);
+  await expect(link).toHaveAttribute("aria-current", "location");
+  const section = page.locator("#wspolpraca");
+  const panel = section.getByRole("tabpanel");
+  const tabs = section.getByRole("tab");
+  await expect(tabs).toHaveCount(6);
+  await expect(panel).toContainText("Pierwsza rozmowa");
+  const initialHeight = await section.evaluate(el => el.clientHeight);
+  await section.getByLabel("Następny etap").click();
+  await expect(panel).toContainText("Pomiar wnętrza");
+  await expect(section.getByText("1800 mm")).toBeVisible();
+  await tabs.nth(1).press("ArrowRight");
+  await expect(tabs.nth(2)).toBeFocused();
+  await expect(panel).toContainText("Projekt mebla");
+  await expect(section.getByText("650 mm")).toBeVisible();
+  await tabs.nth(2).press("End");
+  await expect(panel).toContainText("Montaż i odbiór");
+  await tabs.nth(5).press("ArrowRight");
+  await expect(tabs.first()).toBeFocused();
+  await section.getByRole("tab", { name: "Produkcja" }).click();
+  await expect(panel).toContainText("W pracowni");
+  await section.getByLabel("Poprzedni etap").click();
+  await expect(panel).toContainText("Wycena projektu");
+  expect(await section.evaluate(el => el.clientHeight)).toBe(initialHeight);
+  const quote = section.getByText("Wyceń podobny mebel");
+  await quote.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Rodzaj zabudowy")).toHaveValue("Meble do salonu");
+  await expect(dialog).toContainText("Komoda z ryflowanymi frontami");
+  await page.keyboard.press("Escape");
+  await expect(quote).toBeFocused();
+  await expect(section.getByRole("tab", { selected: true })).toHaveAccessibleName("Wycena");
+});
+
+test("zmiana etapów współpracy gestem i strzałkami przy włączonych animacjach", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByText("Zobacz, jak pracujemy").click();
+  const section = page.locator("#wspolpraca");
+  const image = section.locator("img").first();
+  const selected = section.getByRole("tab", { selected: true });
+  await expect(image).toBeInViewport();
+  if (!isMobile) {
+    await section.getByRole("tab", {name: "Rozmowa"}).press("ArrowLeft");
+    await expect(selected).toHaveAccessibleName("Montaż");
+    await expect(section.locator('img[src="/process/montaz.webp"]')).toHaveCSS("opacity", "1");
+    await selected.press("Home");
+    await expect(selected).toHaveAccessibleName("Rozmowa");
+    await expect(image).toHaveCSS("opacity", "1");
+    return;
+  }
+  const drag = async (x: number, y: number) => {
+    await image.dispatchEvent("touchstart", { touches: [{identifier: 1, clientX: 230, clientY: 215}] });
+    await image.dispatchEvent("touchend", { changedTouches: [{identifier: 1, clientX: x, clientY: y}] });
+  };
+  await drag(170, 110);
+  await expect(selected).toHaveAccessibleName("Rozmowa");
+  await drag(90, 210);
+  await expect(selected).toHaveAccessibleName("Pomiar");
+  await drag(350, 240);
+  await expect(selected).toHaveAccessibleName("Rozmowa");
+});

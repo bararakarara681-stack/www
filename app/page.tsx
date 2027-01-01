@@ -14,9 +14,10 @@ import Reviews from "./Reviews";
 import Brands from "./Brands";
 import Blueprint from "./Blueprint";
 import Materials from "./Materials";
+import Process from "./Process";
 import Guide from "./Guide";
 import Quote, { type Draft } from "./Quote";
-import { phone, phoneLabel, services, roomPreset, finishes, type QuotePreset } from "./data";
+import { phone, phoneLabel, services, roomPreset, finishes, sideboard, type QuotePreset } from "./data";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -47,7 +48,7 @@ function Studio() {
       <h2><span>Wygoda</span> <span>zaczyna</span> <span>się od</span> <span><em>proporcji.</em></span></h2>
       <p>Wysokość blatu poczujesz przy krojeniu warzyw. Głębokość szafy docenisz, gdy powiesisz w niej zimowy płaszcz.</p>
       <p>W Proportio Studio właśnie takie codzienne sytuacje pomagają nam dobrać wymiary mebli, układ półek i sposób otwierania frontów. Każdy projekt zaczynamy od rozmowy o tym, jak mieszkasz.</p>
-      <a className="text-link" href="#kontakt">Porozmawiajmy <Arrow direction="out"/></a>
+      <a className="text-link" href="#wspolpraca">Zobacz, jak pracujemy <Arrow direction="down"/></a>
     </div>
   </section>;
 }
@@ -137,6 +138,7 @@ export default function Page() {
       <Brands />
       <Gallery index={reel} onSelect={setReel} suspended={!!draft} quote={() => openForSection("realizacje")} />
       <Materials selected={finish} onSelect={setFinish} quote={() => openForSection("materialy")} />
+      <Process quote={() => open(sideboard)} />
       <Reviews />
       <Guide quote={() => open()} />
     </main>

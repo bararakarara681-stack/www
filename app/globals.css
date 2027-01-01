@@ -468,16 +468,21 @@ dialog[open]::backdrop { animation: appear .35s }
 }
 
 /* Section links, project details and enquiries */
-.topline nav { gap: clamp(18px, 2.45vw, 56px) }
+.topline nav { gap: clamp(18px, 2.15vw, 56px) }
 @media (min-width: 961px) and (max-width: 1180px) {
   .topline nav { gap: 1.65vw }
+  .topline nav a[href="#start"] { display: none }
   .quote { gap: 8px; padding-inline: 14px }
 }
 @media (max-width: 960px) {
-  .topline nav { gap: clamp(5px,1.5svh,22px) }
+  .topline nav { gap: clamp(5px,1.25svh,22px); padding-block: 18px 7svh }
+  .topline nav a { font-size: clamp(28px,5.6svh,64px) }
+}
+@media (max-width: 760px) {
+  .compact nav { height: calc(100dvh - 68px) }
 }
 @media (max-width: 960px) and (max-height: 530px) and (orientation: landscape) {
-  .topline nav { gap: 2px }
+  .topline nav { gap: 2px; height: calc(100dvh - 64px); padding-block: 8px }
 }
 .show-details { display: none }
 @media (max-width: 760px), (max-aspect-ratio: 4/5), (min-aspect-ratio: 21/10), (max-height: 530px) and (orientation: landscape) {

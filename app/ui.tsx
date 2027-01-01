@@ -1,0 +1,80 @@
+import { useLayoutEffect, useRef } from "react";
+import Image from "next/image";
+import { rooms } from "./data";
+
+export function Arrow({ direction = "right" }: { direction?: "left" | "right" | "up" | "down" | "out" }) {
+  return (
+    <svg aria-hidden="true" className={`arrow ${direction}`} width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.25">
+      <path d="M2 13h21m-8-8 8 8-8 8" />
+    </svg>
+  );
+}
+
+export function Wordmark() {
+  return <a className="brand" href="#start" aria-label="Proportio Studio — strona główna">
+    <Image unoptimized loading="eager" src="/proportio.svg" width={385} height={88} alt="Proportio Studio" />
+  </a>;
+}
+
+export function Overline({ children }: { children: React.ReactNode }) {
+  return <div className="overline"><svg width="62" height="14" viewBox="0 0 62 14" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="M0 7h49m6-6q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z"/>
+  </svg>{children}</div>;
+}
+
+export function SlideButtons({ move }: { move: (delta: number) => void }) {
+  return <div className="slide-buttons">
+    <button className="circle" aria-label="Poprzedni projekt" onClick={() => move(-1)}><Arrow direction="left" /></button>
+    <button className="circle" aria-label="Następny projekt" onClick={() => move(1)}><Arrow /></button>
+  </div>;
+}
+
+export function useSwipe(move: (delta: number) => void) {
+  const pointer = useRef<[number,number] | null>(null);
+  return {
+    onTouchStart(e: React.TouchEvent) {
+      pointer.current = e.touches.length === 1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
+    },
+    onTouchEnd(e: React.TouchEvent) {
+      if (!pointer.current) return;
+      const dx = e.changedTouches[0].clientX - pointer.current[0];
+      const dy = e.changedTouches[0].clientY - pointer.current[1];
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) move(dx > 0 ? -1 : 1);
+      pointer.current = null;
+    },
+  };
+}
+
+export function nextIndex(index: number, delta: number) {
+  return (index + delta + rooms.length) % rooms.length;
+}
+
+export function Modal({ children, close, label, name, move }: {
+  children: React.ReactNode;
+  close: () => void;
+  label: string;
+  name: string;
+  move?: (delta: number) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    const trigger = document.activeElement;
+    element.showModal();
+    return () => {
+      element.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  return <dialog ref={dialog} className={name} aria-label={label} onCancel={close}
+    onClick={e => { if (e.target === e.currentTarget) close(); }}
+    onKeyDown={e => {
+      if (e.key === "ArrowLeft") move?.(-1);
+      if (e.key === "ArrowRight") move?.(1);
+    }}>
+    <div className="modal-body">
+      <button className="circle close" aria-label="Zamknij" onClick={close}><span className="plus" /></button>
+      {children}
+    </div>
+  </dialog>;
+}

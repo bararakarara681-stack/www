@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 385 88" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="foil" x2=".95" y2=".23">
+      <stop stop-color="#c29761"/><stop offset=".31" stop-color="#f6dbab"/><stop offset=".6" stop-color="#d2a46d"/><stop offset=".83" stop-color="#f5dcad"/><stop offset="1" stop-color="#d0a166"/>
+    </linearGradient>
+    <path id="p" d="M1 2 H20 C39 2 38 27 21 28 Q16 28 13 26.4 C32 30 33 3.6 19 3.6 H11 V44 Q11 50 16 50 V51 H1 V50 Q6 50 6 44 V8 Q6 3 1 3Z"/>
+    <path id="r" d="M1 2 H19 C36 2 37 25 22 28 C30 35 37 57 54 57 C34 61 24 35 16 27 C31 26 30 3.6 18 3.6 H11 V44 Q11 50 16 50 V51 H1 V50 Q6 50 6 44 V8 Q6 3 1 3Z"/>
+    <path id="o" d="M26 1 C61 1 60 52 26 52 C-8 52 -8 1 26 1 M26 2.7 C0 2.7 0 50.3 26 50.3 C52 50.3 52 2.7 26 2.7"/>
+  </defs>
+  <g fill="url(#foil)">
+    <path d="M2 2 H21 C40 2 39 27 22 28 Q17 28 14 26.4 C33 30 34 3.6 20 3.6 H12 V43 Q12 59 0 62 Q7 58 7 44 V8 Q7 3 2 3Z"/>
+    <use href="#r" x="39"/><use href="#o" x="79"/><use href="#p" x="135"/>
+    <use href="#o" x="173"/><use href="#r" x="229"/>
+    <path d="M265 1 Q268 2 273 2 H300 Q305 2 308 1 V10 H307 Q307 4 301 4 H289 V44 Q289 50 294 50 V51 H279 V50 Q284 50 284 44 V4 H272 Q266 4 266 10 H265Z M313 2 H329 V3 Q324 3 324 8 V44 Q324 50 329 50 V51 H313 V50 Q318 50 318 44 V8 Q318 3 313 3Z"/>
+    <use href="#o" x="333"/>
+  </g>
+  <g stroke="#e5c290" stroke-width="1.75" fill="none">
+    <path d="M126 70 C121 66 115 68 115 72 C115 77 126 75 126 81 C126 86 119 87 114 83 M142 69H155 M148.5 69V86 M173 68V79 A6.4 6.4 0 0 0 186 79V68 M207 69H212 A8 8 0 0 1 212 85H207Z M240 68V86"/>
+    <circle cx="268" cy="77" r="8.6"/>
+  </g>
+</svg>

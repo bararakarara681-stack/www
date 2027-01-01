@@ -92,7 +92,7 @@ export default function Reviews() {
     track.current!.scrollTo({ left: index * step() });
   }
 
-  return <section id="opinie" aria-labelledby="reviews-title" aria-roledescription="karuzela">
+  return <section data-nosnippet="" id="opinie" aria-labelledby="reviews-title" aria-roledescription="karuzela">
     <h2 id="reviews-title">Opinie <em>o nas</em></h2>
     <div className="reviews-track" role="group" aria-label="Opinie przykładowe" tabIndex={0} ref={track}>
       {examples.map((item, index) => <Review key={item.name} index={index} />)}

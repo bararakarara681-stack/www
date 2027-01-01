@@ -1,17 +1,23 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Arrow, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
+import { Arrow, Modal, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
 import { rooms } from "./data";
 
-export default function Hero() {
-  const [index, setIndex] = useState(0);
+type Props = {
+  index: number;
+  onSelect: (i: number) => void;
+  quote: () => void;
+};
+
+export default function Hero({ index, onSelect, quote }: Props) {
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [hotspot, setHotspot] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const room = rooms[index];
 
   function show(next: number) {
-    setIndex(next);
+    onSelect(next);
     setHotspot(null);
   }
   function move(delta: number) {
@@ -19,7 +25,8 @@ export default function Hero() {
   }
   const swipe = useSwipe(move);
 
-  return <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
+  return <>
+  <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
       if (e.key === "Escape") setHotspot(null);
@@ -37,6 +44,9 @@ export default function Hero() {
         </motion.div>
       </AnimatePresence>
     </div>
+    <button className="show-details" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog">
+      <span className="plus" aria-hidden="true" /> Detale
+    </button>
     <div className="intro">
       <Overline>Proportio Studio</Overline>
       <div className="copy" key={room.src}>
@@ -76,5 +86,17 @@ export default function Hero() {
         <SlideButtons move={move} />
       </div>
     </div>
-  </section>;
+  </section>
+  {detailsOpen && <Modal label={room.name + " — detale"} name="room-dialog" close={() => setDetailsOpen(false)}>
+    <Image unoptimized width={1672} height={941} src={room.src} alt={room.alt}/>
+    <div className="room-info">
+      <Overline>{room.name}</Overline>
+      <h2>{room.title}</h2>
+      <dl>
+        {room.details.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
+      </dl>
+      <button className="text-link" onClick={() => {setDetailsOpen(false); quote();}}>Zapytaj o wycenę <Arrow direction="out"/></button>
+    </div>
+  </Modal>}
+  </>;
 }

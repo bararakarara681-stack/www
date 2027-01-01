@@ -30,9 +30,26 @@ Domyślny port to 3000. Na Vercel wystarczy preset Next.js i katalog główny te
 
 ## Filmy w sekcji Realizacje
 
-W `public/reels/` są cztery demonstracyjne rolki MP4 z animacjami składania mebli oraz klatki początkowe WebP. Wymień pliki parami pod istniejącymi nazwami (`kuchnia`, `garderoba`, `salon`, `lazienka`). Zalecane proporcje to 9:16, kodek H.264, 10–15 sekund na rolkę. Odtwarzacz jest wyciszony. W przypadku wypowiedzi w filmie dodaj napisy. Uaktualnij nazwy i opisy w tablicy `reels` w `app/Gallery.tsx` i zmień podpis „Rolki demonstracyjne” po dodaniu autentycznych nagrań.
+W `public/reels/` są cztery demonstracyjne rolki MP4 z animacjami składania mebli oraz klatki początkowe WebP. Wymień pliki parami pod istniejącymi nazwami (`kuchnia`, `garderoba`, `salon`, `lazienka`). Zalecane proporcje to 9:16, kodek H.264, 10–15 sekund na rolkę. Odtwarzacz jest wyciszony. W przypadku wypowiedzi w filmie dodaj napisy. Uaktualnij nazwy i opisy w tablicy `rooms` w `app/data.ts` i zmień podpis „Rolki demonstracyjne” po dodaniu autentycznych nagrań.
 
 Odtwarzanie rozpoczyna się w widocznej sekcji, a kolejny film startuje po zakończeniu bieżącego. W trybie ograniczonego ruchu każdy film wymaga ręcznego uruchomienia. Slider obsługuje gest poziomy, pauzę i klawisze strzałek. Sekcja jest dostępna przez `#realizacje` i poprzedni odnośnik `#projekty`.
+
+## Porównanie i wycena
+
+Sekcja `#materialy` porównuje trzy wizualizacje tej samej kuchni. Suwak można przesuwać dotykiem, myszą albo strzałkami. Po lewej pozostaje poprzednie wykończenie, a po prawej pojawia się aktualnie wybrane. Dane wariantów są w `finishes` w `app/data.ts`. Wymieniając wizualizacje, zachowaj takie samo kadrowanie.
+
+Przyciski wyceny w ofercie, przy filmach i wariantach wypełniają zapytanie w kontekście wybranej zabudowy. Inspirację można usunąć. Wymiary, miejscowość i szczegóły są opcjonalne. Zapytanie pozostaje w pamięci otwartej strony do jej odświeżenia, osobno dla każdego rodzaju zabudowy. Nie ma połączenia z CRM ani wysyłki do studia bez udziału klienta. Sekcja `#pytania` zawiera wskazówki do pomiaru i zdjęć.
+
+## Testy
+
+Po `npm ci` uruchom poniższe polecenia. Testy Playwright uruchamiają własny serwer produkcyjny na porcie 3110, sprawdzają oba rozmiary ekranu i wykonują audyt axe. Na maszynie z już zainstalowanym Chromium można pominąć pobieranie przeglądarki i uruchomić testy przez `CHROMIUM_PATH=/usr/bin/chromium npm test`.
+
+```sh
+npx playwright install chromium
+npm run build
+npm run typecheck
+npm test
+```
 
 ## Kontrola po zmianach
 

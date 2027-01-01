@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Arrow, Overline, useSwipe } from "./ui";
 
-// Each reel advances on its own "ended" event. The clips contain no audio.
-const reels = [
-  { id: "kuchnia", name: "Kuchnia", title: "Orzech i marmur", detail: "wyspy kuchennej z ryflowanym frontem" },
-  { id: "garderoba", name: "Garderoba", title: "Miejsce na wszystko", detail: "garderoby z półkami i szufladami" },
-  { id: "salon", name: "Salon", title: "Domowa biblioteka", detail: "regału z wnęką na obraz" },
-  { id: "lazienka", name: "Łazienka", title: "Dąb i trawertyn", detail: "szafki pod umywalkę" },
-];
+import { rooms as reels } from "./data";
 
 function wrap(i: number) {
   return (i + reels.length) % reels.length;
 }
 
-export default function Gallery() {
+type Props = {
+  index: number;
+  onSelect: (i: number) => void;
+  suspended: boolean;
+  quote: () => void;
+};
+
+export default function Gallery({ index, onSelect, suspended, quote }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const films = useRef<(HTMLVideoElement | null)[]>([]);
   const progress = useRef<HTMLSpanElement>(null);
-  const [index, setIndex] = useState(0);
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(true);
@@ -26,7 +26,7 @@ export default function Gallery() {
 
   function move(delta: number) {
     setFailed(false);
-    setIndex(i => wrap(i + delta));
+    onSelect(wrap(index + delta));
   }
   const swipe = useSwipe(move);
 
@@ -72,7 +72,7 @@ export default function Gallery() {
 
   useEffect(() => {
     const video = films.current[index]!;
-    if (!near || !visible || paused || failed) return;
+    if (suspended || !near || !visible || paused || failed) return;
     let cancelled = false;
     video.muted = true;
     video.play().catch(() => {
@@ -82,7 +82,7 @@ export default function Gallery() {
       cancelled = true;
       video.pause();
     };
-  }, [index, near, visible, paused, failed]);
+  }, [index, near, visible, paused, failed, suspended]);
 
   function toggle() {
     if (failed) {
@@ -121,7 +121,7 @@ export default function Gallery() {
             poster={near ? `/reels/${film.id}.webp` : undefined}
             {...{ loading: "lazy" }} width={720} height={1280}
             muted playsInline preload={current && near ? "auto" : "none"}
-            aria-label={`${film.name}. Wizualizacja wnętrza i animacja składania ${film.detail}.`}
+            aria-label={`${film.name}. Wizualizacja wnętrza i animacja składania ${film.assembly}.`}
             onTimeUpdate={({ currentTarget: el }) => {
               if (current && el.duration && progress.current) {
                 progress.current.style.transform = `scaleX(${el.currentTime / el.duration})`;
@@ -152,5 +152,8 @@ export default function Gallery() {
         <div className="reel-progress"><span ref={progress} /></div>
       </div>
     </div>
+    <button className="text-link reel-quote" onClick={quote} aria-haspopup="dialog">
+      Zapytaj o podobną zabudowę <Arrow direction="out"/>
+    </button>
   </section>;
 }

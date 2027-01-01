@@ -13,8 +13,10 @@ import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
 import Blueprint from "./Blueprint";
-import Quote from "./Quote";
-import { phone, phoneLabel, services } from "./data";
+import Materials from "./Materials";
+import Guide from "./Guide";
+import Quote, { type Draft } from "./Quote";
+import { phone, phoneLabel, services, roomPreset, finishes, type QuotePreset } from "./data";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -50,8 +52,11 @@ function Studio() {
   </section>;
 }
 
-function Offer({ quote }: { quote: (service: string) => void }) {
-  const [selected, setSelected] = useState<number | null>(0);
+function Offer({ quote, selected, setSelected }: {
+  quote: () => void;
+  selected: number | null;
+  setSelected: (index: number | null) => void;
+}) {
 
   const plan = useRef<HTMLDivElement>(null);
   useGSAP(() => {
@@ -85,7 +90,7 @@ function Offer({ quote }: { quote: (service: string) => void }) {
           <div className="answer" id={`service-${i}`} inert={selected !== i}>
             <div>
               <p>{description}</p>
-              <button className="text-link" onClick={() => quote(title)}>Zapytaj o wycenę <Arrow direction="out"/></button>
+              <button className="text-link" onClick={quote} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
             </div>
           </div>
         </div>)}
@@ -94,25 +99,53 @@ function Offer({ quote }: { quote: (service: string) => void }) {
 }
 
 export default function Page() {
-  const [quoteFor, setQuoteFor] = useState<string | null>(null);
-  const openQuote = () => setQuoteFor(services[0][0]);
+  const [room, setRoom] = useState(0);
+  const [reel, setReel] = useState(0);
+  const [service, setService] = useState<number | null>(0);
+  const [finish, setFinish] = useState(1);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const saved = useRef(new Map<string, Draft>());
+
+  function open(preset?: QuotePreset) {
+    const type = preset?.type ?? saved.current.get("last")?.type ?? services[0][0];
+    const existing = saved.current.get(type);
+    const inspiration = preset?.inspiration ?? existing?.inspiration;
+    setDraft({ town: "", size: "", details: "", ...existing, type, inspiration });
+  }
+
+  function close(value: Draft) {
+    saved.current.set(value.type, value);
+    saved.current.set("last", value);
+    setDraft(null);
+  }
+
+  function openForSection(section: string) {
+    if (section === "start") return open(roomPreset(room));
+    if (section === "realizacje") return open(roomPreset(reel));
+    if (section === "materialy") return open({type: services[0][0], inspiration: finishes[finish]});
+    if (section === "oferta" && service !== null) return open({type: services[service][0]});
+    open();
+  }
+
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#o-nas">Przejdź do treści</a>
-    <Navigation quote={openQuote}/>
+    <Navigation quote={openForSection}/>
     <main>
-      <Hero />
+      <Hero index={room} onSelect={setRoom} quote={() => openForSection("start")} />
       <Studio />
-      <Offer quote={setQuoteFor} />
+      <Offer selected={service} setSelected={setService} quote={() => openForSection("oferta")} />
       <Brands />
-      <Gallery />
+      <Gallery index={reel} onSelect={setReel} suspended={!!draft} quote={() => openForSection("realizacje")} />
+      <Materials selected={finish} onSelect={setFinish} quote={() => openForSection("materialy")} />
       <Reviews />
+      <Guide quote={() => open()} />
     </main>
     <footer id="kontakt">
       <div className="contact section">
         <Overline>Kontakt</Overline>
         <h2>Porozmawiajmy<br/><em>o Twoim wnętrzu.</em></h2>
         <div className="actions">
-          <button className="btn filled" onClick={openQuote}>Zapytaj o wycenę <Arrow direction="out"/></button>
+          <button className="btn filled" onClick={() => open()} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
           <a className="phone" href={"tel:"+phone}>{phoneLabel}</a>
         </div>
       </div>
@@ -125,6 +158,6 @@ export default function Page() {
         <a href="#start" className="circle" aria-label="Wróć na górę"><Arrow direction="up"/></a>
       </div>
     </footer>
-    {quoteFor && <Quote initial={quoteFor} close={() => setQuoteFor(null)}/>}
+    {draft && <Quote initial={draft} close={close}/>}
   </MotionConfig>;
 }

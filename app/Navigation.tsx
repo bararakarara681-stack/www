@@ -2,17 +2,18 @@ import { useEffect, useState } from "react";
 import { nav } from "./data";
 import { Arrow, Wordmark } from "./ui";
 
-export default function Navigation({ quote }: { quote: () => void }) {
+export default function Navigation({ quote }: { quote: (section: string) => void }) {
   const [active, setActive] = useState("start");
   const [menu, setMenu] = useState(false);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const top = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting));
     top.observe(document.querySelector(".sentinel")!);
+    // Keep a narrow activation band just below the header, even on ultrawide screens.
     const tracker = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-    }, { rootMargin: "-25% 0px -45% 0px" });
-    for (const [id] of nav) tracker.observe(document.getElementById(id)!);
+    }, { rootMargin: "-29% 0px -69% 0px" });
+    document.querySelectorAll("main > section, footer").forEach(section => tracker.observe(section));
     const desktop = matchMedia("(min-width: 961px)");
     const reset = () => setMenu(false);
     desktop.addEventListener("change", reset);
@@ -57,7 +58,7 @@ export default function Navigation({ quote }: { quote: () => void }) {
           {nav.map(([id, name]) => <a key={id} href={"#"+id} onClick={() => setMenu(false)}
             aria-current={active === id ? "location" : undefined}>{name}</a>)}
         </nav>
-        <button className="quote" onClick={() => {setMenu(false); quote();}}>
+        <button className="quote" aria-haspopup="dialog" onClick={() => {setMenu(false); quote(active);}}>
           <span><span className="full">Zapytaj o wycenę</span><span className="short">Wycena</span></span><Arrow direction="out" />
         </button>
       </div>

@@ -8,6 +8,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Arrow, Overline, PhoneIcon } from "./ui";
 import Navigation from "./Navigation";
 import Hero from "./Hero";
+import "./finishing.css";
+import Assembly from "./Assembly";
 import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
@@ -134,7 +136,7 @@ export default function Page() {
     if (section === "start") return open(roomPreset(room));
     if (section === "realizacje") return open(roomPreset(reel));
     if (section === "oferta" && service !== null) return open({type: services[service][0]});
-    if (section === "wspolpraca") return open(sideboard);
+    if (section === "wspolpraca" || section === "montaz-3d") return open(sideboard);
     open();
   }
 
@@ -142,11 +144,12 @@ export default function Page() {
     <a className="skip" href="#start">Przejdź do treści</a>
     <Navigation quote={openForSection}/>
     <main>
-      <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
+      <Hero index={room} onSelect={selectRoom} onAdvance={setRoom} suspended={!!draft} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
       <Offer selected={service} setSelected={index=>{
         setService(index);
         if(index!==null) preference.current = {type:services[index][0]};
       }} quote={() => openForSection("oferta")} />
+      <Assembly/>
       <Gallery requested={galleryRequested} index={reel} pinned={pinnedReel} onSelect={(index, manual) => {
         setReel(index);
         if (manual) {

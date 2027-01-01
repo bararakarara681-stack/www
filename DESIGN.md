@@ -29,7 +29,7 @@ W `app/ui.tsx` znajdują się znak studia, strzałki, podpis z ornamentem, stero
 </SlideButtons>
 ```
 
-Funkcja `move` otrzymuje krok −1 lub +1. Wybór bezpośredni oznaczamy przez `aria-current`. Zestaw zakładek procesu używa `aria-selected`. Zmiana zdjęcia i etapu jest ręczna. Rolki zmieniają się automatycznie tylko do chwili wyboru wnętrza. Ustawienie ograniczenia ruchu wstrzymuje ich automatyczny start.
+Funkcja `move` otrzymuje krok −1 lub +1. Wybór bezpośredni oznaczamy przez `aria-current`. Zestaw zakładek procesu używa `aria-selected`. Zdjęcia zmieniają się automatycznie do chwili ręcznego wyboru lub pauzy. Etapy współpracy zmienia się ręcznie. Rolki zmieniają się automatycznie tylko do chwili wyboru wnętrza. Ustawienie ograniczenia ruchu wstrzymuje ich automatyczny start.
 
 Link służy do przejścia pod adres, a przycisk do zmiany stanu lub otwarcia wyceny. Akcja podstawowa korzysta z klas `btn filled`, dodatkowa z `btn outline`. Kontekstowy przycisk `text-link` przy realizacji zachowuje wybrany rodzaj mebla w szkicu zapytania.
 

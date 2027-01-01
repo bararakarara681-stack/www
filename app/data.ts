@@ -5,6 +5,7 @@ export const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "true";
 export const company = {
   messenger: "",
   google: "",
+  ratings: { Facebook: 4.8, Google: 4.9 },
   legalName: "", address: "", email: "", nip: "",
   socials: {
     Instagram: "https://www.instagram.com/proportioeu/",

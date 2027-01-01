@@ -1,0 +1,38 @@
+.lighting {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .85s var(--ease), visibility 0s .85s;
+}
+:global(.hero[data-night="true"]) .lighting {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.lighting svg {
+  position: absolute;
+  top: 50%;
+  left: var(--crop);
+  width: max(100cqw, 177.71cqh);
+  max-width: none;
+  transform: translate(calc(-1 * var(--crop)), -50%);
+}
+.halo { filter: blur(4px) }
+.switch {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--gold);
+  border-radius: 50%;
+}
+.switch:hover, .switch[aria-pressed=true] {
+  color: var(--ivory);
+  background: #e4c69820;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lighting { transition: none }
+}

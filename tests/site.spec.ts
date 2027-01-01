@@ -247,13 +247,25 @@ test("jedno źródło filmu, przewijanie i wybór rolki po numerze", async ({ pa
   await expect(video).toHaveAttribute("src", "/reels/lazienka.mp4");
 });
 
-test("rysunek i wycena zachowują wybrane wnętrze po zakończeniu filmu", async ({page})=>{
+test("oceny pozostają widoczne, a rysunek pojawia się tylko na czas zmiany wnętrza", async ({ page }) => {
+  const hero = page.locator("#start");
+  await expect(hero.getByRole("button", { name: /rysunek/i })).toHaveCount(0);
+  await expect(hero.locator(".room-trace")).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await hero.getByLabel("Pokaż projekt: Garderoba").click();
+  const drawing = hero.locator(".scene-1 .room-trace");
+  await expect(drawing).toHaveCSS("animation-name", "drafting");
+  await expect(drawing).toHaveCSS("opacity", "1");
+  await expect(drawing).toHaveCSS("opacity", "0");
+  for (const name of ["Facebook 4,8 na 5", "Google 4,9 na 5"]) {
+    await expect(hero.getByRole("img", { name })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("wycena zachowuje wybrane wnętrze po zakończeniu filmu", async ({page})=>{
   await expect(page.locator("#materialy")).toHaveCount(0);
   for (const [i,id] of ["kuchnia","garderoba","salon","lazienka"].entries()) {
     await page.locator(".thumbnails button").nth(i).click();
-    await page.getByRole("button",{name:"Rysunek",exact:true}).click();
-    await expect(page.locator(".room-trace")).toHaveAttribute("data-state","fixed");
-    await page.getByRole("button",{name:"Ukryj rysunek"}).click();
     await page.locator(".intro .filled").click();
     await expect(page.locator("video")).toHaveAttribute("src","/reels/"+id+".mp4");
     await page.locator("video").dispatchEvent("ended");
@@ -439,4 +451,47 @@ test("porównanie rysunku i gotowej komody nie zmienia etapu", async ({ page }) 
   await section.getByRole("button", { name: "Rysunek" }).click();
   await expect(slider).toHaveValue("100");
   await expect(tab).toHaveAttribute("aria-selected", "true");
+});
+
+test("pokaz wnętrz, nocne oświetlenie i zatrzymanie po wyborze", async ({ page }) => {
+  const hero = page.locator("#start");
+  const play = hero.getByRole("button", { name: "Włącz pokaz wnętrz" });
+  const pause = hero.getByRole("button", { name: "Wstrzymaj pokaz wnętrz" });
+  const light = hero.getByRole("button", { name: "Oświetlenie nocne" });
+  await expect(play).toBeVisible();
+  await expect(hero.locator(".scene")).toHaveCSS("mask-image", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(pause).toBeVisible();
+  await light.click();
+  await expect(light).toHaveAttribute("aria-pressed", "true");
+  await expect(hero.locator(".scene-1 img")).toBeVisible({ timeout: 6000 });
+  await expect(hero.locator(".scene-1")).not.toHaveCSS("mask-image", "none");
+  await expect(hero).toHaveAttribute("data-night", "true");
+  await pause.click();
+  await expect(play).toBeVisible();
+  await play.click();
+  await expect(pause).toBeVisible();
+  await hero.getByLabel("Pokaż projekt: Salon").click();
+  await expect(play).toBeVisible();
+  await light.click();
+  await expect(hero).toHaveAttribute("data-night", "false");
+  await expect(hero.locator(".scene-2 img")).toBeVisible();
+});
+
+test("montaż 3D reaguje na suwak, odtwarzanie i pauzę", async ({ page }) => {
+  const section = page.locator("#montaz-3d");
+  const slider = section.getByRole("slider", { name: "Postęp montażu komody" });
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+  const width = section.getByText("1800 mm");
+  await expect(width).toHaveCSS("opacity", "0");
+  await slider.press("End");
+  await expect(slider).toHaveValue("100");
+  await expect(width).toHaveCSS("opacity", "1");
+  await section.getByRole("button", { name: "Odtwórz montaż" }).click();
+  await expect.poll(async () => Number(await slider.inputValue())).toBeLessThan(80);
+  await section.getByRole("button", { name: "Wstrzymaj montaż" }).click();
+  await expect(section.getByRole("button", { name: "Wznów montaż" })).toBeVisible();
+  await slider.press("End");
+  await expect(section.getByRole("button", { name: "Odtwórz montaż" })).toBeVisible();
 });

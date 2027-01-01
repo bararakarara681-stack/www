@@ -21,7 +21,7 @@ Wartości wspólne są w `app/globals.css`. Moduły sekcji dziedziczą je przez 
 
 ## Wspólne elementy
 
-W `app/ui.tsx` znajdują się znak studia, strzałki, podpis z ornamentem, sterowanie slajdami, gest poziomy i okno dialogowe. Przykład sterowania z opcjonalnym wyborem bezpośrednim między strzałkami
+Znak studia, strzałki i podpis z ornamentem są w `app/identity.tsx`. Korzystają z nich strona główna i blog. Plik `app/ui.tsx` udostępnia też sterowanie slajdami, gest poziomy i okno dialogowe. Przykład sterowania z opcjonalnym wyborem bezpośrednim między strzałkami
 
 ```tsx
 <SlideButtons move={move} labels={["Poprzednia rolka", "Następna rolka"]}>

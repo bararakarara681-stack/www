@@ -20,8 +20,13 @@ export const nav = [
   ["wspolpraca", "Współpraca"],
   ...(showReviews ? [["opinie", "Opinie"]] : []),
   ["pytania", "FAQ"],
+  ["blog", "Blog"],
   ["kontakt", "Kontakt"],
 ];
+
+export function navHref(id: string) {
+  return id === "blog" ? "/blog" : "#" + id;
+}
 
 export const services = [
   ["Meble kuchenne", "Garnki pod płytą, filiżanki przy ekspresie i blat na wygodnej wysokości. Układ kuchni dopasowujemy do tego, jak gotujesz."],

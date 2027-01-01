@@ -18,7 +18,7 @@ export default function Brands() {
       <div className="brand-track" style={{ animationPlayState: paused ? "paused" : "running" }}>
         {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>
           {brands.map(([file, label, width, height]) =>
-            <li key={file}><Image loading="eager" src={`/brands/${file}.svg`} alt={label} width={width} height={height} unoptimized /></li>)}
+            <li key={file}><Image fetchPriority="low" src={`/brands/${file}.svg`} alt={label} width={width} height={height} unoptimized /></li>)}
         </ul>)}
       </div>
     </div>

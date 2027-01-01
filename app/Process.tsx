@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { Arrow, Overline, SlideButtons, useSwipe } from "./ui";
 import styles from "./Process.module.css";
@@ -67,12 +67,27 @@ function Drawing({ project }: { project: boolean }) {
 
 function Scene({ id }: { id: string }) {
   const measured = id === "pomiar" || id === "projekt";
+  const requested = measured ? "pomiar" : id;
+  // Keep the last frame in view while the new one decodes. Only mount photos
+  // the visitor has requested, and keep them for subsequent crossfades.
+  const [ready, setReady] = useState([requested]);
+  const [visible, setVisible] = useState(requested);
+  useEffect(() => {
+    if (ready.includes(requested)) setVisible(requested);
+  }, [requested, ready]);
+
   return <div className={styles.scene} aria-hidden="true">
-    {photos.map(stage =>
-      <Image key={stage.id} alt="" width={1448} height={1086} unoptimized src={`/process/${stage.id}.webp`}
-        className={stage.id === (measured ? "pomiar" : id) ? styles.active : undefined}/>)}
-    {measured && <Drawing key={id} project={id === "projekt"}/>}
-    {id === "montaz" && <div className={styles.overlay}><Drawing project/></div>}
+    {photos.map(stage => {
+      const loaded = ready.includes(stage.id);
+      if (!loaded && stage.id !== requested) return null;
+      const src = `/process/${stage.id}.webp`;
+      return <Image key={stage.id} alt="" width={1448} height={1086} src={src} overrideSrc={src}
+        sizes="(max-width: 840px) 100vw, (min-width: 2440px) 1440px, 59vw"
+        onLoad={loaded ? undefined : () => setReady(ids => [...ids, stage.id])}
+        className={stage.id === visible ? styles.active : undefined}/>;
+    })}
+    {visible === requested && measured && <Drawing key={id} project={id === "projekt"}/>}
+    {visible === requested && id === "montaz" && <div className={styles.overlay}><Drawing project/></div>}
   </div>;
 }
 
@@ -83,6 +98,7 @@ export default function Process({ quote }: { quote: () => void }) {
   const swipe = useSwipe(move);
 
   function handleKey(event: KeyboardEvent<HTMLButtonElement>, current: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
     const keys: Record<string, number> = {
       ArrowRight: (current + 1) % stages.length,
       ArrowLeft: (current + stages.length - 1) % stages.length,
@@ -100,7 +116,7 @@ export default function Process({ quote }: { quote: () => void }) {
     <div className={styles.ruler} role="tablist" aria-label="Etapy współpracy" ref={tabs}>
       {stages.map((stage, i) =>
         <button key={stage.id} id={`krok-${stage.id}`} type="button" role="tab" aria-selected={index === i}
-          tabIndex={index === i ? 0 : -1}
+          aria-controls={`opis-${stage.id}`} tabIndex={index === i ? 0 : -1}
           onClick={() => setIndex(i)} onKeyDown={event => handleKey(event, i)}>
           <span aria-hidden="true">{twoDigits(i + 1)}</span>{stage.label}
         </button>)}
@@ -116,7 +132,7 @@ export default function Process({ quote }: { quote: () => void }) {
         <h2 id="process-title">Od szkicu <br/><em>do montażu.</em></h2>
         <div className={styles.panels} aria-live="polite" aria-atomic="true">
           {stages.map((stage, i) =>
-            <div key={stage.id} role="tabpanel" aria-labelledby={`krok-${stage.id}`}
+            <div key={stage.id} id={`opis-${stage.id}`} role="tabpanel" aria-labelledby={`krok-${stage.id}`}
               tabIndex={i === index ? 0 : undefined} inert={i !== index}>
               <h3><span>{twoDigits(i + 1)} <small>/ {twoDigits(stages.length)}</small></span>{stage.title}</h3>
               <p>{stage.text}</p>

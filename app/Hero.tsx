@@ -98,6 +98,7 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
       if (e.key === "Escape") setHotspot(null);
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       e.preventDefault();
       const next = nextIndex(index, e.key === "ArrowLeft" ? -1 : 1);
@@ -147,7 +148,8 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
           <button type="button" key={r.id} aria-current={index === i ? "true" : undefined}
             onPointerEnter={()=>prepare(i)} onFocus={()=>prepare(i)}
             aria-label={`Pokaż projekt: ${r.name}`} onClick={() => show(i)}>
-            <span className="room-thumb"><Image src={r.src} alt="" width={100} height={60} sizes="90px" fetchPriority="low"/></span>
+            <span className="room-thumb"><Image src={r.src} alt="" width={100} height={60}
+              sizes="(max-width: 760px) min(20vw, 106px), clamp(68px, 6vw, 100px)" fetchPriority="low"/></span>
             <span className="room-label">{r.name}</span>
           </button>)}
       </div>

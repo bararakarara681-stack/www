@@ -1,4 +1,4 @@
-import { company, nav, phone, phoneLabel, preview } from "./data";
+import { company, nav, navHref, phone, phoneLabel, preview } from "./data";
 import { Arrow, Wordmark } from "./ui";
 
 export default function StudioFooter() {
@@ -16,7 +16,7 @@ export default function StudioFooter() {
       <div>
         <h3>Studio</h3>
         <div className="shortcuts">{nav.slice(1,-1).map(([id,label])=>
-          <a key={id} href={"#"+id}>{label}</a>)}</div>
+          <a key={id} href={navHref(id)}>{label}</a>)}</div>
       </div>
       <div>
         <h3>Kontakt</h3>

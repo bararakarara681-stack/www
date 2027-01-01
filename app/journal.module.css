@@ -1,0 +1,41 @@
+.journal {
+  --gold: var(--dark-gold);
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 35fr 55fr;
+  gap: 0 7vw;
+  align-content: center;
+  align-items: end;
+  justify-items: start;
+  padding-block: clamp(50px, 8vh, 128px);
+}
+.journal h2 { margin: 0; max-width: 7em; text-wrap: balance }
+.journal > a { align-self: start; color: var(--olive) }
+.list { grid-area: 1/2/3/3; width: 100%; border-top: 1px solid var(--rule-on-light) }
+.story {
+  display: grid;
+  grid-template-columns: clamp(100px, 10.5vw, 190px) 1fr auto;
+  align-items: center;
+  gap: clamp(18px, 2vw, 40px);
+  padding-block: clamp(16px, 2.4vh, 38px);
+  border-bottom: 1px solid var(--rule-on-light);
+}
+.image { position: relative; aspect-ratio: 1.45; overflow: hidden }
+.image img { object-fit: cover; transition: scale .55s var(--ease) }
+.story span { display: block; color: var(--olive); text-transform: uppercase; letter-spacing: .17em; font-size: 11px; font-weight: 500; margin-bottom: 8px }
+.story h3 { font-size: clamp(26px, 2.18vw, 42px); line-height: 1.06; text-wrap: pretty }
+.story svg, .story:hover { color: var(--gold) }
+.story:hover img { scale: 1.06 }
+@media (max-width: 900px) {
+  .journal { grid-template-columns: 1fr; padding-block: var(--section-space) }
+  .journal h2 { max-width: none }
+  .list { grid-area: auto; margin-top: 32px }
+}
+@media (max-width: 600px) {
+  .story { grid-template-columns: 20vw 1fr auto; gap: 12px; padding-block: 20px }
+  .story h3 { font-size: clamp(21px, 5.7vw, 28px) }
+  .story span { font-size: 10px; margin-bottom: 6px }
+  .story svg { width: 19px }
+  .image { aspect-ratio: 4/5 }
+}

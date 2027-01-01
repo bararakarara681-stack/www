@@ -110,7 +110,7 @@ export default function Quote({ close, initial, drafts }: Props) {
               <option>Kilka pomieszczeń</option><option>Inny projekt</option>
             </select>
             {inspiration && <div className="chosen-finish">
-              <Image src={inspiration.src} width={110} height={82} alt="" unoptimized />
+              <Image src={inspiration.src} overrideSrc={inspiration.src} width={110} height={82} sizes="110px" alt="" />
               <div><small>Inspiracja</small>{inspiration.title}</div>
               <button type="button" aria-label="Usuń inspirację z wyceny"
                 onClick={() => { update({ inspiration: undefined, dismissedInspiration: inspiration.id }); type.current?.focus(); }}>
@@ -155,7 +155,8 @@ export default function Quote({ close, initial, drafts }: Props) {
               value={draft.details} onChange={event => update({details:event.target.value})} />
           </Step>
           <Step title={stepNames[2]}>
-            {inspiration && <Image className={styles.photo} src={inspiration.src} width={490} height={110} alt={inspiration.title} unoptimized/>}
+            {inspiration && <Image className={styles.photo} src={inspiration.src} width={490} height={110}
+              sizes="(max-width: 580px) 90vw, 510px" alt={inspiration.title}/>}
             <div className="message-preview"><p ref={previewText} tabIndex={-1}>{message}</p></div>
           </Step>
         </Stepper>

@@ -201,7 +201,7 @@ export default function Gallery({ index, onSelect, suspended, quote, pinned, req
             }}
             onError={() => setFailed(true)}>
             <a href={`/reels/${film.id}.mp4`}>Pobierz film</a>
-          </video> : near && <Image loading="eager" alt="" src={`/reels/${film.id}.webp`} width={720} height={1280} unoptimized className={styles.cover}/>}
+          </video> : near && side !== 0 && <Image fetchPriority="low" alt="" src={`/reels/${film.id}.webp`} width={720} height={1280} unoptimized className={styles.cover}/>}
           <div className="reel-title">
             <small>0{i + 1} &nbsp; / &nbsp; {film.name}</small>
             <span>{film.title}</span>

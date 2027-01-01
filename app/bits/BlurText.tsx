@@ -407,7 +407,7 @@ const BlurText = ({
         aria-hidden="true"
         key={piece.key}
         style={style}
-        initial={firstPhase === 'rest' ? false : fromSnapshot}
+        initial={firstPhase === 'rest' ? false : trigger === 'view' ? restSnapshot : fromSnapshot}
         animate={target}
         transition={transition}
       >

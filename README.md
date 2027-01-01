@@ -23,6 +23,20 @@ npm run start
 
 Domyślny port to 3000. Na Vercel wystarczy preset Next.js i katalog główny tego projektu. Strona nie wymaga kluczy API ani bazy danych.
 
+## Blog i udostępnianie artykułów
+
+Wpisy znajdują się w tablicy `posts` w `app/blog/posts.ts`. Każdy ma własny adres `/blog/<slug>`. Aby dodać wpis, skopiuj obiekt artykułu i uzupełnij jego pola. W polu `slug` wpisz unikalny, trwały identyfikator. Użyj małych liter bez polskich znaków, a wyrazy rozdziel łącznikami. Nazwy `studio` i `blog` są zarezerwowane dla podglądów. W polu `image` podaj ścieżkę od katalogu `public`, np. `/images/kuchnia.webp`. Wybierz poziome zdjęcie o szerokości co najmniej 1200 px, z głównym motywem blisko środka. Opis artykułu pojawi się we wstępie i w metadanych.
+
+Pierwszy wpis jest wyróżniony na `/blog`, a cztery pierwsze pojawiają się na stronie głównej. Podczas `npm run build` Next.js tworzy statyczny HTML, mapę witryny i grafiki JPEG 1200 × 630 px z logo studia dla każdej strony. Po zmianach sprawdź też wygląd kadrów pod `/udostepnij/studio.jpg`, `/udostepnij/blog.jpg` i `/udostepnij/<slug>.jpg`. Wpisy zawierają spis treści i przycisk kopiujący adres kanoniczny bez parametrów śledzących i fragmentu strony.
+
+## Google i Facebook
+
+- Przed wdrożeniem sprawdź `siteUrl` w `app/site.ts`. Domyślnie jest to `https://www.proportio.eu/`. Skonfiguruj stałe przekierowanie pozostałych wariantów domeny na ten adres u dostawcy hostingu. Upewnij się, że strona i grafiki są dostępne przez HTTPS bez logowania.
+- W wersji publicznej pozostaw `NEXT_PUBLIC_STUDIO_PREVIEW` wyłączone. Wersja pokazowa ma `noindex, nofollow`, pustą mapę i pomija odnośnik do mapy w `robots.txt`. Roboty muszą mieć dostęp do HTML, żeby odczytać znacznik `noindex`.
+- Opcjonalnie ustaw `GOOGLE_SITE_VERIFICATION` przed kompilacją na wartość atrybutu `content` z tagu weryfikacyjnego Google. Po wdrożeniu zgłoś `https://www.proportio.eu/sitemap.xml` w [Google Search Console](https://search.google.com/search-console/) i sprawdź adresy artykułów w narzędziu kontroli adresu URL.
+- Sprawdź stronę główną i jeden wpis w [teście wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) i [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/). Jeśli Facebook zachował stary tytuł lub obraz, wybierz „Scrape Again” dla danego adresu. Ostateczny wygląd podglądu zależy od aplikacji.
+- Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Do pozycjonowania lokalnego przydadzą się potwierdzony obszar obsługi i aktualne dane firmy. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
+
 ## Wersja pokazowa
 
 Ustaw `NEXT_PUBLIC_STUDIO_PREVIEW=true` przed `npm run build` lub `npm run dev`, aby wyświetlić oznaczone przykładowe opinie i tymczasowe dane firmy. Wersja bez tej flagi pomija przykłady, nieaktywne odnośniki i brakujące dane. Po zmianie flagi wykonaj nowy build.
@@ -34,7 +48,7 @@ Lokalne adaptacje React Bits w `app/bits` pochodzą z [DavidHDev/react-bits](htt
 - `app/Reviews.tsx` zawiera wyłącznie przykładowe karty z oznaczeniem przy każdej opinii. Przed publicznym wdrożeniem zastąp je autentycznymi recenzjami z potwierdzonego źródła lub ukryj sekcję wraz z odnośnikiem w menu. Integracja z Google nie jest włączona.
 - `public/images` zawiera wygenerowane wizualizacje i ilustracyjne ujęcie pracy przy drewnie. Treść, opisy alternatywne i pozycje znaczników dla wnętrz są w `app/data.ts`. Po wymianie zdjęć dopasuj też oznaczenia materiałów i kadry na telefonie w pierwszej sekcji.
 - `public/proportio.svg` i `app/Blueprint.tsx` odtwarzają motywy przesłanej identyfikacji. W `public/brands` są robocze, jednokolorowe odpowiedniki znaków marek. Do publikacji użyj zatwierdzonych plików. Proporcje i kolejność można zmienić w `app/Brands.tsx`.
-- Telefon, dane firmy i profile społecznościowe są w `app/data.ts`. W obiekcie `company` uzupełnij `legalName`, `address`, `email`, `nip` oraz `socials.Facebook`. Domena znajduje się w metadanych `app/layout.tsx`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
+- Telefon, dane firmy i profile społecznościowe są w `app/data.ts`. W obiekcie `company` uzupełnij `legalName`, `address`, `email`, `nip` oraz `socials.Facebook`. Adres kanoniczny serwisu znajduje się w `app/site.ts`. Wycena składa wiadomość SMS po stronie użytkownika. Można ją też skopiować lub zadzwonić. Strona nie wysyła zapytania do serwera.
 
 ## Filmy w sekcji Realizacje
 
@@ -60,7 +74,7 @@ Wygenerowane wizualizacje w `public/process` mają proporcje 4∶3. Pliki `pomia
 
 ## Testy
 
-Po `npm ci` uruchom poniższe polecenia. Testy Playwright uruchamiają własny serwer produkcyjny na porcie 3110, sprawdzają oba rozmiary ekranu i wykonują audyt axe. Na maszynie z już zainstalowanym Chromium można pominąć pobieranie przeglądarki i uruchomić testy przez `CHROMIUM_PATH=/usr/bin/chromium npm test`.
+Po `npm ci` uruchom poniższe polecenia. Testy Playwright uruchamiają własny serwer produkcyjny na porcie 3110, sprawdzają oba rozmiary ekranu i wykonują audyt axe. Testy `tests/blog.spec.ts` dodatkowo weryfikują odczyt metadanych i danych JSON-LD bez JavaScriptu, mapę witryny, właściwe odpowiedzi 404, format oraz rozmiar grafik, nawigację po blogu i kopiowanie linku. Na maszynie z już zainstalowanym Chromium można pominąć pobieranie przeglądarki i uruchomić testy przez `CHROMIUM_PATH=/usr/bin/chromium npm test`.
 
 ```sh
 npx playwright install chromium

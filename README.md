@@ -44,15 +44,11 @@ W pobliżu galerii strona ładuje źródło tylko bieżącej rolki i podglądy W
 
 ## Nawigacja i oferta
 
-Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Automatyczny pokaz zmienia zdjęcie co 3 sekundy. Przy wolnym połączeniu czeka na załadowanie kolejnego kadru. Wybór miniatury, gest lub strzałka zatrzymują pokaz. Obok ocen można wznowić pokaz i przełączyć oświetlenie. Średnie ocen aktualizuj ręcznie w `company.ratings` w `app/data.ts`. Po zmianie fotografii dopasuj również ścieżki lamp w `app/Lighting.tsx` i kontury w `app/RoomTrace.tsx`.
+Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Automatyczny pokaz wyświetla każde wnętrze przez 3 sekundy w świetle dziennym i kolejne 3 sekundy w trybie nocnym. Następne wnętrze zaczyna się od dnia. Przy wolnym połączeniu czeka na załadowanie kolejnego kadru. Wybór miniatury, gest lub strzałka zatrzymują pokaz. Obok ocen można wznowić pokaz i przełączyć oświetlenie. Średnie ocen aktualizuj ręcznie w `company.ratings` w `app/data.ts`. Po zmianie fotografii dopasuj również ścieżki lamp w `app/Lighting.tsx` i kontury w `app/RoomTrace.tsx`.
 
 Pokaz zatrzymuje się poza ekranem, w nieaktywnej karcie, przy otwartym menu, podglądzie detalu i wycenie. Przy ograniczeniu ruchu lub oszczędzaniu danych uruchamia się wyłącznie na żądanie. Automatyczna zmiana zdjęcia nie nadpisuje ręcznego wyboru rolki w galerii.
 
 Ręczne przejście do innego wnętrza zmienia opis, detale oraz kontekst wyceny. Na telefonie menu pozwala też zadzwonić do studia. Sekcja `#oferta` pokazuje rysunki dopasowane do siedmiu rodzajów zabudowy, na małym ekranie bezpośrednio w rozwiniętej pozycji.
-
-## Montaż 3D
-
-Sekcja `#montaz-3d` pokazuje komodę składaną podczas przewijania. Suwak i przycisk odtwarzania przejmują sterowanie od przewijania. Przy ograniczeniu ruchu na początku widać gotowy mebel. Model w `app/Assembly.tsx` używa transformacji CSS 3D. Jednostka modelu odpowiada 25 mm. Przy zmianie wymiarów dopasuj też rysunek wymiarowy i opis dostępności. Podane wymiary są przykładowe.
 
 ## Zapytanie o wycenę
 

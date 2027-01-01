@@ -134,11 +134,17 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
     if (!running) return;
     let cancelled = false;
     const next = nextIndex(index, 1);
-    const ready = load(next);
+    const ready = night ? load(next) : null;
     const timer = window.setTimeout(async () => {
+      if (!night) {
+        setNight(true);
+        return;
+      }
       try {
         await ready;
-        if (!cancelled) onAdvance(next);
+        if (cancelled) return;
+        setNight(false);
+        onAdvance(next);
       } catch {
         if (!cancelled) setPlaying(false);
       }
@@ -147,7 +153,7 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [running, index, load, onAdvance]);
+  }, [running, night, index, load, onAdvance]);
 
   function prepare(i: number) {
     if (i === index) return;
@@ -157,6 +163,7 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
 
   function show(next: number) {
     setPlaying(false);
+    setNight(false);
     onSelect(next);
     setHotspot(null);
   }

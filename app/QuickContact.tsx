@@ -15,7 +15,7 @@ export default function QuickContact() {
   // The two fixed corners must yield to controls in the scrolling page.
   useEffect(() => {
     const element = group.current!;
-    const controls = document.querySelectorAll("main :is(a,button,summary,input), footer a");
+    const controls = document.querySelectorAll("main :is(a,button,summary,input), .questions p, .answer p, .process-intro [role=tabpanel] p, footer a");
     let observers: IntersectionObserver[] = [];
     function measure() {
       observers.forEach(observer => observer.disconnect());

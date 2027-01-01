@@ -70,13 +70,8 @@ test("wycena z aktualnej rolki i ręczne odtwarzanie przy ograniczeniu ruchu", a
 
 test("menu i wycena nawiązują do wybranego wnętrza", async ({page}, testInfo) => {
   await page.getByLabel("Pokaż projekt: Salon").click();
-  if (testInfo.project.name === "Mobile") {
-    await page.locator(".show-details").click();
-    await expect(page.getByRole("dialog")).toContainText("Wnęka na obraz");
-    await page.getByRole("dialog").getByText("Zapytaj o wycenę").click();
-  } else {
-    await page.locator(".quote").click();
-  }
+  await expect(page.locator("#start").getByRole("button", { name: "Detale" })).toHaveCount(0);
+  await page.locator("header .quote").click();
   await expect(page.getByLabel("Rodzaj zabudowy")).toHaveValue("Meble do salonu");
   await page.keyboard.press("Escape");
   if (testInfo.project.name === "Mobile") await page.getByLabel("Otwórz menu").click();
@@ -410,4 +405,38 @@ test("pasek społecznościowy przy prawej krawędzi pozostaje dostępny po przew
   expect(Math.round(box!.x + box!.width)).toBe(page.viewportSize()!.width);
   await page.locator("header .quote").click();
   await expect(links).toBeHidden();
+});
+
+test("przekroje oferty i dwa układy szafy", async ({ page }) => {
+  const offer = page.locator("#oferta");
+  await page.locator('.intro [href="#oferta"]').click();
+  for (const [i, button] of (await offer.locator(".service h3 button").all()).entries()) {
+    if (i) await button.click();
+    const cut = offer.getByRole("button", { name: "Przekrój", exact: true });
+    await expect(cut).toHaveAttribute("aria-pressed", "false");
+    await cut.click();
+    await expect(cut).toHaveAttribute("aria-pressed", "true");
+    await expect(offer.locator(".plan:visible [data-cutaway]")).toBeVisible();
+    if (i === 1) {
+      await offer.getByRole("button", { name: "Więcej półek" }).click();
+      await expect(offer.locator(".plan:visible [data-cutaway]")).toHaveAttribute("data-cutaway", "shelves");
+    }
+    await offer.getByRole("button", { name: "Fronty", exact: true }).click();
+    await expect(offer.locator(".plan:visible [data-cutaway]")).toHaveCount(0);
+  }
+});
+
+test("porównanie rysunku i gotowej komody nie zmienia etapu", async ({ page }) => {
+  const section = page.locator("#wspolpraca");
+  const tab = section.getByRole("tab", { name: "Montaż" });
+  await tab.click();
+  const slider = section.getByRole("slider", { name: "Udział rysunku" });
+  await expect(slider).toHaveValue("50");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+  await section.getByRole("button", { name: "Gotowy mebel" }).click();
+  await expect(slider).toHaveValue("0");
+  await section.getByRole("button", { name: "Rysunek" }).click();
+  await expect(slider).toHaveValue("100");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
 });

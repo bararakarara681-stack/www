@@ -32,9 +32,11 @@ const outlines = [
 export function RoomTrace({index, pinned}: {index:number; pinned:boolean}) {
   const [finished, setFinished] = useState(false);
   useEffect(()=>{ if(pinned) setFinished(true); },[pinned]);
-  return <svg className="room-trace" aria-hidden="true" viewBox="0 0 500 281"
+  return <div className="room-trace" aria-hidden="true"
     data-state={pinned ? "fixed" : finished ? "done" : "drawing"}
     onAnimationEnd={e=>{ if(e.target === e.currentTarget) setFinished(true); }}>
-    {outlines[index].map((d,i)=><path key={i} pathLength={1} d={d} />)}
-  </svg>;
+    <svg viewBox="0 0 500 281">
+      {outlines[index].map((d,i)=><path key={i} pathLength={1} d={d} />)}
+    </svg>
+  </div>;
 }

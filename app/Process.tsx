@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { Arrow, Overline, SlideButtons, useSwipe } from "./ui";
 import styles from "./Process.module.css";
@@ -65,14 +65,37 @@ function Drawing({ project }: { project: boolean }) {
   </svg>;
 }
 
+function Comparison() {
+  const [split, setSplit] = useState(50);
+  return <div className={styles.compare} style={{ "--split": split + "%" } as CSSProperties}
+    onTouchStart={event => event.stopPropagation()} onTouchEnd={event => event.stopPropagation()}>
+    <div className={styles.overlay} aria-hidden="true">
+      <Drawing project/>
+    </div>
+    <div className={styles.seam} aria-hidden="true">
+      <svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="m8 5-5 5 5 5m10-10 5 5-5 5"/>
+      </svg>
+    </div>
+    <input type="range" min="0" max="100" value={split} aria-label="Udział rysunku"
+      aria-valuetext={`${split}% rysunku, ${100-split}% gotowego mebla`}
+      onChange={event => setSplit(event.target.valueAsNumber)}/>
+    <div className={styles.modes}>
+      <button aria-pressed={split === 100} onClick={() => setSplit(100)}>Rysunek</button>
+      <button aria-pressed={split > 0 && split < 100} onClick={() => setSplit(50)}>Porównaj</button>
+      <button aria-pressed={split === 0} onClick={() => setSplit(0)}>Gotowy mebel</button>
+    </div>
+  </div>;
+}
+
 function Scene({ id }: { id: string }) {
   const measured = id === "pomiar" || id === "projekt";
-  return <div className={styles.scene} aria-hidden="true">
+  return <div className={styles.scene}>
     {photos.map(stage =>
       <Image key={stage.id} alt="" width={1448} height={1086} unoptimized src={`/process/${stage.id}.webp`}
         className={stage.id === (measured ? "pomiar" : id) ? styles.active : undefined}/>)}
-    {measured && <Drawing key={id} project={id === "projekt"}/>}
-    {id === "montaz" && <div className={styles.overlay}><Drawing project/></div>}
+    {measured && <div aria-hidden="true"><Drawing key={id} project={id === "projekt"}/></div>}
+    {id === "montaz" && <Comparison/>}
   </div>;
 }
 
@@ -113,7 +136,7 @@ export default function Process({ quote }: { quote: () => void }) {
       <Scene id={stages[index].id}/>
       <div className={styles.copy+" process-intro"}>
         <Overline>Jak pracujemy</Overline>
-        <h2 id="process-title">Od szkicu <br/><em>do montażu.</em></h2>
+        <h2 id="process-title">Od rysunku <br/><em>do montażu.</em></h2>
         <div className={styles.panels} aria-live="polite" aria-atomic="true">
           {stages.map((stage, i) =>
             <div key={stage.id} role="tabpanel" aria-labelledby={`krok-${stage.id}`}

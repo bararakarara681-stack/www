@@ -44,6 +44,8 @@ Weryfikację wykonujemy na komputerze i telefonie, z klawiaturą, dotykiem, ogra
 
 W widoku komputerowym od 961 px przy precyzyjnym wskaźniku główne sekcje mają minimalną wysokość dostępną pod nawigacją i używają `scroll-snap-type: y proximity`. Sekcje mogą rosnąć wraz z treścią. Na telefonie i przy preferencji ograniczonego ruchu przewijanie jest swobodne.
 
-Cztery kontury w `RoomTrace` korzystają z układu 500 × 281. Zdjęcie i SVG dzielą punkt kadrowania `--crop`. Zmieniając zdjęcie, dopasuj kontur i pozycje punktów do tego samego kadru. W ofercie GSAP rysuje kolejno grupy konstrukcji, detali i wymiarów, a następnie opisy. Po wyborze montażu linie komody zanikają na tle gotowego mebla.
+Cztery kontury w `RoomTrace` korzystają z układu 500 × 281. Zdjęcie i SVG dzielą punkt kadrowania `--crop`. Zmieniając zdjęcie, dopasuj kontur i pozycje punktów do tego samego kadru. W ofercie GSAP rysuje kolejno grupy konstrukcji, detali i wymiarów, a następnie opisy. Na etapie montażu suwak porównuje gotową komodę z rysunkiem w tej samej perspektywie. Przyciski nad kadrem pozwalają wybrać rysunek, porównanie i gotowy mebel bez przeciągania.
+
+W ofercie każda kategoria ma widok frontów i przekroju. Otwory szafek w `Cutaway.tsx` używają lokalnych współrzędnych z `FurniturePlans.tsx`. Szafa ma osobną geometrię w `Blueprint.tsx` oraz wariant z dodatkowymi półkami. Widok jest ilustracją i nie zmienia danych wyceny.
 
 Akcent oliwkowy `--olive` jest przeznaczony do napisów na jasnym lnie. Szampańskie złoto stosujemy na ciemnym orzechu. Na jasnych tłach tekst w kolorze złotym przechodzi w antyczny brąz.

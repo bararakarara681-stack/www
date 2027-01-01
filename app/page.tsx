@@ -11,6 +11,7 @@ import Hero from "./Hero";
 import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
+import type { View } from "./Cutaway";
 import FurniturePlan from "./FurniturePlans";
 import StudioFooter from "./StudioFooter";
 import BlurText from "./bits/BlurText";
@@ -24,7 +25,9 @@ import { phone, phoneLabel, services, roomPreset, sideboard, type QuotePreset } 
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-function ServiceDrawing({ selected, inline = false }: { selected: number | null; inline?: boolean }) {
+function ServiceDrawing({ selected, view, setView, inline = false }: {
+  selected: number | null; view: View; setView: (view: View) => void; inline?: boolean;
+}) {
   const plan = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -47,7 +50,14 @@ function ServiceDrawing({ selected, inline = false }: { selected: number | null;
     });
     return () => media.revert();
   }, { scope: plan, dependencies: [selected], revertOnUpdate: true });
-  return <div className="plan" ref={plan}><FurniturePlan service={selected}/></div>;
+  return <>
+    <div className="plan" ref={plan}><FurniturePlan service={selected} view={view}/></div>
+    {selected !== null && <div className="plan-options" role="group" aria-label="Widok mebla">
+      <button aria-pressed={view === "front"} onClick={() => setView("front")}>Fronty</button>
+      <button aria-pressed={view === "inside"} onClick={() => setView("inside")}>Przekrój</button>
+      {selected === 1 && <button aria-pressed={view === "shelves"} onClick={() => setView("shelves")}>Więcej półek</button>}
+    </div>}
+  </>;
 }
 
 function Offer({ quote, selected, setSelected }: {
@@ -56,23 +66,24 @@ function Offer({ quote, selected, setSelected }: {
   setSelected: (index: number | null) => void;
 }) {
 
+  const [view, setView] = useState<View>("front");
   return <section id="oferta" className="offer section">
     <div className="drawing">
       <Overline>Oferta</Overline>
       <h2>Meble <em>na wymiar</em></h2>
-      <ServiceDrawing selected={selected}/>
+      <ServiceDrawing view={view} setView={setView} selected={selected}/>
     </div>
     <div className="services">
       {services.map(([title, description], i) =>
         <div className="service" key={title}>
           <h3><button aria-expanded={selected === i} aria-controls={`service-${i}`}
-            onClick={() => setSelected(selected === i ? null : i)}>
+            onClick={() => { setView("front"); setSelected(selected === i ? null : i); }}>
             <span className="service-index" aria-hidden="true">0{i + 1}</span>
             {title}<span className="plus"/>
           </button></h3>
           <div className="answer" id={`service-${i}`} inert={selected !== i}>
             <div>
-              {selected === i && <ServiceDrawing selected={i} inline/>}
+              {selected === i && <ServiceDrawing view={view} setView={setView} selected={i} inline/>}
               <p>{description}</p>
               <button className="text-link" onClick={quote} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
             </div>
@@ -131,7 +142,7 @@ export default function Page() {
     <a className="skip" href="#start">Przejdź do treści</a>
     <Navigation quote={openForSection}/>
     <main>
-      <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} quote={() => openForSection("start")} />
+      <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
       <Offer selected={service} setSelected={index=>{
         setService(index);
         if(index!==null) preference.current = {type:services[index][0]};

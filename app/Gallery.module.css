@@ -134,8 +134,8 @@
 }
 
 /* Keep the current film crisp while the neighbouring covers recede. */
-.gallery :global(.reel) { transition: transform .72s var(--ease), opacity .42s, box-shadow .6s }
-.gallery :global(.playing) { box-shadow:0 12px 24px -12px #291b1170 }
+.gallery :global(.reel) { transition: transform .72s var(--ease), opacity .42s }
+.gallery :global(.playing) { box-shadow:var(--shadow-panel) }
 .cover { filter:saturate(.6); transition:filter .5s, scale .7s var(--ease) }
 .gallery :global(.reel):hover .cover { filter:none; scale:1.04 }
 .gallery :global(.reel:not(.playing))::after { background-color:#24140945 }

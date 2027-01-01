@@ -1,14 +1,13 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Arrow, Modal, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
+import { Arrow, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
 import { RoomTrace } from "./RoomTrace";
 import { rooms } from "./data";
 
 type Props = {
   index: number;
   onSelect: (i: number) => void;
-  quote: () => void;
   visitGallery: () => void;
 };
 
@@ -56,8 +55,7 @@ const Backdrop = memo(function Backdrop({ index, pinned, load }: {
   </div>;
 });
 
-export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
-  const [detailsOpen, setDetailsOpen] = useState(false);
+export default function Hero({ index, onSelect, visitGallery }: Props) {
   const [hotspot, setHotspot] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
   const room = rooms[index];
@@ -92,8 +90,7 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
   }
   const swipe = useSwipe(move);
 
-  return <>
-  <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
+  return <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
     aria-roledescription="karuzela"
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
@@ -112,9 +109,6 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4l9 5v10"/>
       </svg>{pinned ? "Ukryj rysunek" : "Rysunek"}
-    </button>
-    <button className="show-details" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog">
-      <span className="plus" aria-hidden="true" /> Detale
     </button>
     <div className="intro">
       <Overline><span className="room-caption" key={room.id}>{room.name}<span aria-hidden="true"> / </span>{room.title}</span></Overline>
@@ -160,17 +154,5 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
         <SlideButtons move={move} labels={["Poprzedni projekt", "Następny projekt"]}/>
       </div>
     </div>
-  </section>
-  {detailsOpen && <Modal label={room.name + " — detale"} name="room-dialog" close={() => setDetailsOpen(false)}>
-    <Image unoptimized width={1672} height={941} src={room.src} alt={room.alt}/>
-    <div className="room-info">
-      <Overline>{room.name}</Overline>
-      <h2>{room.title}</h2>
-      <dl>
-        {room.details.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
-      </dl>
-      <button className="text-link" onClick={() => {setDetailsOpen(false); quote();}}>Zapytaj o wycenę <Arrow direction="out"/></button>
-    </div>
-  </Modal>}
-  </>;
+  </section>;
 }

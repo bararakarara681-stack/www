@@ -22,7 +22,7 @@
     width:52px;
     height:52px;
     border-radius:50%;
-    box-shadow:0 3px 14px #110c0740, 0 1px 3px #110c0730;
+    box-shadow:var(--shadow-edge), var(--shadow-float);
     pointer-events:auto;
     border:1px solid;
   }

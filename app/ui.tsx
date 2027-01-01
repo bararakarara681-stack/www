@@ -49,12 +49,11 @@ export function nextIndex(index: number, delta: number) {
   return (index + delta + rooms.length) % rooms.length;
 }
 
-export function Modal({ children, close, label, name, move }: {
+export function Modal({ children, close, label, name }: {
   children: React.ReactNode;
   close: () => void;
   label: string;
   name: string;
-  move?: (delta: number) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -67,11 +66,7 @@ export function Modal({ children, close, label, name, move }: {
     };
   }, []);
   return <dialog ref={dialog} className={name} aria-label={label} onCancel={close}
-    onClick={e => { if (e.target === e.currentTarget) close(); }}
-    onKeyDown={e => {
-      if (e.key === "ArrowLeft") move?.(-1);
-      if (e.key === "ArrowRight") move?.(1);
-    }}>
+    onClick={e => { if (e.target === e.currentTarget) close(); }}>
     <div className="modal-body">
       <button className="circle close" aria-label="Zamknij" onClick={close}><span className="plus" /></button>
       {children}

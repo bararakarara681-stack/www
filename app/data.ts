@@ -5,7 +5,7 @@ export const nav = [
   ["start", "Start"],
   ["o-nas", "O nas"],
   ["oferta", "Oferta"],
-  ["projekty", "Projekty"],
+  ["realizacje", "Realizacje"],
   ["opinie", "Opinie"],
   ["kontakt", "Kontakt"],
 ];

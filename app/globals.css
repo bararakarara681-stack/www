@@ -37,7 +37,7 @@ em { color: var(--gold); font-weight: 425 }
 :is(a,button):hover .left { translate: -4px }
 :is(a,button):hover .up { translate: 0 -4px }
 :is(a,button):hover .down { translate: 0 4px }
-.overline,.scroll,.control>span,.caption small { display: flex; align-items: center; gap: 18px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; line-height: 1.4 }
+.overline,.scroll,.control>span { display: flex; align-items: center; gap: 18px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .24em; line-height: 1.4 }
 .overline { color: var(--gold); margin-bottom: clamp(22px, 3.2vh, 40px) }
 .actions { display: flex; gap: 16px; flex-wrap: wrap; align-items: center }
 .btn,.quote,.text-link { display: inline-flex; gap: 24px; align-items: center; justify-content: center; font-weight: 500 }
@@ -123,9 +123,9 @@ h1 em { font-size: 1.02em; letter-spacing: -.04em }
 .section p,.modal-body p { font-size: clamp(16px,1.18vw,21px); font-weight: 370; line-height: 1.8; max-width: 46ch; text-wrap: pretty; margin-top: 20px }
 h2 { font-size: clamp(56px,5.25vw,113px); margin-bottom: 36px }
 .studio,.gallery { background: var(--paper); color: #281f18; --gold: var(--dark-gold) }
-.studio,.offer,.gallery { display: grid; grid-template-columns: 44fr 46fr; gap: 8vw; align-items: center }
+.studio,.offer { display: grid; grid-template-columns: 44fr 46fr; gap: 8vw; align-items: center }
 .studio .portrait { overflow: hidden; aspect-ratio: 4/5 }
-.portrait img,.frame img { width: 100%; height: 100%; object-fit: cover }
+.portrait img { width: 100%; height: 100%; object-fit: cover }
 .studio h2 span {display: inline-block}
 .studio h2 { max-width: 12em; text-wrap: balance }
 .text-link { margin-top: 32px; border-bottom: 1px solid; padding-bottom: 5px; gap: 20px; color: var(--gold) }
@@ -143,17 +143,7 @@ h3 button:hover,h3 button[aria-expanded=true],h3 .plus { color: var(--gold) }
 .answer:not([inert]) { grid-template-rows: 1fr; opacity: 1 }
 .answer p { color: #d0c9c0; font-size: clamp(16px,1.12vw,20px); margin: 0 }
 .answer .text-link { margin: 22px 4px 30px; font-size: 15px }
-.gallery { grid-template-columns: 31fr 59fr; align-items: start; gap: 6vw }
-.gallery-caption p { max-width: 36ch }
-.gallery-list { display: grid; gap: clamp(48px,5.2vw,100px) }
-.frame { display: block; overflow: hidden; position: relative; aspect-ratio: 1.65 }
-.frame img { transition: transform 1s var(--ease) }
-.frame .circle,.close { position: absolute; top: 24px; right: 24px; background: #16130e8a; color: var(--ivory) }
-.gallery-list button:hover .frame img { transform: scale(1.05) }
-.gallery-list button:hover .circle { background: var(--ivory); color: var(--black) }
-.caption { display: flex; align-items: center; text-align: left; justify-content: space-between; gap: 16px; margin-top: 18px }
-.caption>span { font: 475 clamp(27px,2.4vw,52px)/1.1 var(--serif); letter-spacing: -.03em }
-.caption small { color: var(--gold); font-size: 11px }
+.close { position: absolute; top: 24px; right: 24px; background: #16130e8a; color: var(--ivory) }
 
 /* Contact */
 .contact { background: linear-gradient(90deg, #0d0a08ed, #130d07ad 55%, #160e0650),url(/images/garderoba.webp) center 52% / cover }
@@ -167,7 +157,7 @@ h3 button:hover,h3 button[aria-expanded=true],h3 .plus { color: var(--gold) }
 .social a { font-size: 15px; gap: 6px }
 .social svg { color: var(--gold); width: 18px }
 
-/* Enquiry and gallery overlays */
+/* Enquiry overlay */
 dialog { margin: auto; padding: 0; background: transparent; color: var(--ivory); border: none; max-width: 96vw; max-height: 94dvh; overscroll-behavior: contain }
 dialog::backdrop { background: #100e0bea; backdrop-filter: blur(7px) }
 dialog[open] { animation: rise .4s var(--ease) }
@@ -184,8 +174,6 @@ dialog[open]::backdrop { animation: appear .35s }
 .quote-dialog .actions { margin: 24px 0 14px }
 .quote-dialog .btn { flex: auto; gap: 16px; padding: 0 16px }
 .quote-dialog small { color: #d0c6b9; display: block }
-.lightbox .modal-body { width: min(91vw,142vh); padding: 6px }
-.lightbox img { width: 100%; height: auto; animation: appear .52s var(--ease) }
 
 @media (min-aspect-ratio: 21/10) {
   .markers { display: none }
@@ -236,15 +224,6 @@ dialog[open]::backdrop { animation: appear .35s }
   .section { padding-inline: var(--edge) }
   .offer,.studio { grid-template-columns: 38fr 52fr; gap: 5vw }
   .studio .portrait { aspect-ratio: auto; height: 100%; max-height: 580px }
-  .gallery { grid-template-columns: 100%; gap: 50px }
-  .gallery h2 br { display: none }
-  .gallery h2 em::before { content: ' ' }
-  .gallery-caption p { max-width: 54ch }
-  .gallery-caption h2 { margin-bottom: 20px }
-  .gallery-list { grid-template-columns: 1fr 1fr; gap: 38px 24px }
-  .caption small { display: none }
-  .frame { aspect-ratio: 1.1 }
-  .frame .circle { width: 42px; height: 42px; top: 16px; right: 16px }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .hero { min-height: max(704px,100svh); align-items: flex-end; padding-block: 190px max(116px,14svh) }
@@ -276,7 +255,7 @@ dialog[open]::backdrop { animation: appear .35s }
   .quote { min-height: 39px; padding-inline: 16px; gap: 6px; font-size: 13px; background: var(--gold); color: var(--black) }
   .quote .arrow { width: 16px }
   .section { padding-block: 84px }
-  .studio,.offer,.gallery-list { grid-template-columns: 100%; gap: 42px }
+  .studio,.offer { grid-template-columns: 100%; gap: 42px }
   .studio .portrait { grid-row: 2; aspect-ratio: 1.2; max-height: 440px }
   .section h2 { font-size: clamp(44px,10.6vw,65px); margin-bottom: 25px }
   .offer { gap: 22px }
@@ -284,7 +263,6 @@ dialog[open]::backdrop { animation: appear .35s }
   h3 { font-size: clamp(25px,6.6vw,36px) }
   h3 button { padding: 21px 0 }
   .service .plus { width: 15px; flex-shrink: 0 }
-  .frame { aspect-ratio: 1.5 }
   .contact .actions { gap: 28px; margin-top: 36px }
   .contact h2 { font-size: clamp(42px,11vw,72px) }
   .footer-line { display: grid; grid-template-columns: 1fr auto; padding-block: 38px }
@@ -296,10 +274,6 @@ dialog[open]::backdrop { animation: appear .35s }
   .quote-dialog .actions { gap: 10px }
   .quote-dialog .btn { min-height: 48px; font-size: 14px; padding-inline: 12px; gap: 6px }
   .close { top: 14px; right: 14px }
-  .lightbox { width: 100vw; max-width: none }
-  .lightbox .modal-body { width: 100%; padding: 64px 0 10px }
-  .lightbox .caption { padding-inline: 16px }
-  .lightbox .close { top: 4px }
 }
 @media (max-width: 550px) {
   .control>span { display: none }
@@ -333,18 +307,9 @@ dialog[open]::backdrop { animation: appear .35s }
   .intro p { margin: 15px 0 }
   .hero-end { bottom: 20px }
   .markers { display: none }
-  .lightbox .modal-body { width: min(95vw,125vh); margin: auto; padding: 0 }
-  .lightbox .close { top: 10px }
-  .lightbox .caption { margin-top: 10px }
 }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition-duration: 0s !important; scroll-behavior: auto !important; animation: none !important }
-}
-.materials { display: none }
-@media (max-width: 960px), (max-aspect-ratio: 4/5), (min-aspect-ratio: 21/10) {
-  .materials { display: grid; padding: 10px 16px 0; gap: 12px }
-  .materials p { line-height: 1.5; font-size: 14px; color: #e6dfd6; margin: 0; max-width: 70ch }
-  .materials b { color: var(--gold); display: block; font-weight: 500 }
 }
 @media (min-width: 961px) and (max-width: 1170px) {
   .topline nav { gap: 21px }
@@ -409,4 +374,94 @@ dialog[open]::backdrop { animation: appear .35s }
 @media (max-width: 460px) {
   .brand-track img { max-width: 90px; max-height: 25px }
   .brand-track li { margin-inline: 16px }
+}
+
+/* Vertical project films */
+.gallery {
+  position: relative;
+  padding-block: clamp(36px, 6svh, 110px) clamp(72px, 7vw, 128px);
+  overflow: clip;
+  --film: min(32vw, 36svh, 510px);
+  --step: 105%;
+}
+#projekty { position: absolute; top: 0 }
+.gallery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  max-width: calc(var(--film) * 3);
+  margin: 0 auto clamp(24px, 3.5svh, 60px);
+}
+.gallery-heading .overline { margin-bottom: 16px }
+.gallery-heading h2 { font-size: clamp(46px, min(5.2vw, 8vh), 98px); margin: 0 }
+.gallery-heading .circle { border-color: #663a1d66 }
+.gallery-heading .circle:hover { background: var(--dark-gold); color: var(--ivory) }
+.reels {
+  width: var(--film);
+  margin-inline: auto;
+  position: relative;
+  aspect-ratio: 9/16;
+  color: var(--ivory);
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+}
+.reel,.reel-controls,.reel-select,.reel::after { position: absolute; inset: 0 }
+.reel {
+  background: #1c1510;
+  overflow: hidden;
+  transition: transform .75s var(--ease), opacity .42s var(--ease);
+}
+.reel video { display: block; width: 100%; height: 100%; object-fit: cover }
+.reel::after {
+  content: '';
+  background: linear-gradient(0deg,#090704ed,transparent 31%), #130e093b;
+  transition: background-color .5s;
+}
+.reel.playing { z-index: 1 }
+.reel.playing::after,.reel:hover::after { background-color: transparent }
+.reel.before { transform: translateX(calc(-1 * var(--step))) scale(.88) }
+.reel.after { transform: translateX(var(--step)) scale(.88) }
+.reel.away { opacity: 0; transform: scale(.7); pointer-events: none; z-index: -1 }
+.reel-select { width: 100%; z-index: 1; touch-action: pan-y pinch-zoom }
+.reel-title { position: absolute; z-index: 1; bottom: 7%; left: 7%; right: 7%; pointer-events: none }
+.reel-title small { font-size: clamp(10px,1vw,13px); letter-spacing: .18em; text-transform: uppercase; color: #f0ca98 }
+.reel-title span { display: block; margin-top: 5px; font: 475 clamp(25px, min(2.55vw, 4vh), 47px)/1.1 var(--serif); letter-spacing: -.025em }
+.reel-controls { z-index: 2; pointer-events: none }
+.reel-controls .circle { position: absolute; pointer-events: auto; top: 4%; right: 7%; width: 44px; height: 44px; background: #130d098c }
+.reel-controls .circle:hover { color: #171410; background: var(--ivory) }
+.reel-controls [role=alert] { position: absolute; top: 40%; padding: 18px; text-align: center; background: #181410ed }
+.reel-progress { position: absolute; left: 7%; right: 7%; bottom: 4%; height: 2px; background: #ffffff52 }
+.reel-progress span { display: block; height: 100%; background: #edcc9c; transform-origin: left; transform: scaleX(0); transition: transform .25s linear }
+@media (max-width: 960px) {
+  .gallery { --film: min(43vw, 35svh); --step: 101% }
+}
+@media (max-width: 760px) {
+  .gallery { --film: min(77vw, 36svh); --step: 99%; padding-block: clamp(25px, 5svh, 58px) 58px }
+  .gallery-heading { flex-wrap: wrap; align-items: center }
+  .gallery-heading h2 { font-size: clamp(36px, 7.5vw, 52px) }
+  .gallery-heading .overline { font-size: 10px; margin-bottom: 10px }
+  .reel-title span { font-size: clamp(24px, 6.8vw, 34px) }
+}
+@media (max-width: 570px) {
+  .gallery-heading { justify-content: center; text-align: center }
+  .gallery-heading .overline { justify-content: center }
+  .gallery-heading .overline svg { display: none }
+  .gallery-heading h2 { font-size: clamp(35px, 10.3vw, 49px) }
+  .gallery { padding-bottom: 124px }
+  .gallery .slide-buttons { position: absolute; bottom: 54px; gap: 22px }
+}
+@media (max-width: 570px) and (max-height: 730px) {
+  .gallery { --film: min(77vw, 33svh); padding-top: 20px; padding-bottom: 94px }
+  .gallery-heading { margin-bottom: 16px }
+  .gallery-heading h2 { font-size: 34px }
+  .gallery .slide-buttons { bottom: 36px }
+  .reel-title span { font-size: 19px }
+  .reel-controls .circle { top: 2%; right: 4%; width: 35px; height: 35px }
+  .reel-title small { font-size: 9px }
+  .reel-title { line-height: 1.15 }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .gallery { --film: max(215px, 44svh); padding-block: 42px }
+  .gallery-heading { flex-wrap: nowrap }
 }

@@ -44,7 +44,7 @@ export default function Hero() {
         <p>{room.body}</p>
       </div>
       <div className="actions">
-        <a className="btn filled" href="#projekty">Zobacz projekty <Arrow /></a>
+        <a className="btn filled" href="#realizacje">Zobacz realizacje <Arrow /></a>
         <a className="btn outline" href="#oferta">Poznaj ofertę</a>
       </div>
     </div>

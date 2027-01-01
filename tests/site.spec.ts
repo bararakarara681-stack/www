@@ -34,6 +34,19 @@ test("inspiracja z garderoby, podgląd SMS i zachowanie szkicu", async ({ page }
   await dialog.getByText("Wstecz").click();
   await dialog.getByLabel("Usuń inspirację z wyceny").click();
   await expect(dialog.locator(".chosen-finish")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await open.click();
+  await expect(dialog.locator(".chosen-finish")).toHaveCount(0);
+  await dialog.getByText("Dalej").click();
+  await dialog.getByText("Jak podać wymiary?").click();
+  await expect(dialog.getByText(/Podaj szerokość/)).toBeVisible();
+  await expect(dialog.getByLabel("Przybliżone wymiary")).toHaveValue("240 × 315 cm");
+  await dialog.getByText("Podgląd wiadomości").click();
+  await expect(dialog.locator(".message-preview p")).not.toContainText("Miejsce na wszystko");
+  await dialog.getByText("Wstecz").click();
+  await dialog.getByText("Wstecz").click();
+  await dialog.getByText(/Dodaj inspirację/).click();
+  await expect(dialog.locator(".chosen-finish")).toContainText("Miejsce na wszystko");
 });
 
 test("wycena z aktualnej rolki i ręczne odtwarzanie przy ograniczeniu ruchu", async ({ page }) => {
@@ -136,7 +149,10 @@ test("etapy współpracy, klawiatura i wycena komody", async ({ page }, testInfo
 
 test("zmiana etapów współpracy gestem i strzałkami przy włączonych animacjach", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.getByText("Zobacz, jak pracujemy").click();
+  const processLink = page.getByText("Zobacz, jak pracujemy");
+  await processLink.scrollIntoViewIfNeeded();
+  await processLink.click();
+  await expect(page).toHaveURL(/#wspolpraca$/);
   const section = page.locator("#wspolpraca");
   const image = section.locator("img").first();
   const selected = section.getByRole("tab", { selected: true });
@@ -284,4 +300,25 @@ test("świadomy wybór zatrzymuje rotację przy włączonych animacjach", async 
   await expect(video).toHaveAttribute("src","/reels/salon.mp4");
   await page.locator(".reel-quote").click();
   await expect(page.getByRole("dialog")).toContainText("Domowa biblioteka");
+});
+
+test("wybór wnętrza zachowuje ostatni kadr podczas wolnego pobierania", async ({page})=>{
+  const hero = page.locator("#start");
+  const buttons = hero.locator(".thumbnails button");
+  await expect(hero.locator(".room-label")).toHaveText(["Kuchnia","Garderoba","Salon","Łazienka"]);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/images/salon.webp", async route => { await gate; await route.continue(); });
+  try {
+    await buttons.nth(2).click();
+    await expect(hero.locator(".backdrop")).toHaveAttribute("aria-busy","true");
+    await expect(hero.locator(".scene-0 img")).toBeVisible();
+    await buttons.nth(3).click();
+    await expect(hero.locator(".scene-3 img")).toBeVisible();
+  } finally {
+    release();
+  }
+  await expect(hero.locator(".backdrop")).toHaveAttribute("aria-busy","false");
+  await expect(buttons.nth(3)).toHaveAttribute("aria-current","true");
+  await expect(hero.locator(".scene-2")).toHaveCount(0);
 });

@@ -11,6 +11,7 @@ export type Draft = QuotePreset & {
   details: string;
   answers: Record<string, string>;
   step: number;
+  dismissedInspiration?: string;
 };
 
 const questions: Record<string, string[][]> = {
@@ -79,7 +80,10 @@ export default function Quote({ close, initial, drafts }: Props) {
   }
   function changeType(next:string) {
     drafts.set(draft.type,draft);
-    update({type:next, inspiration:undefined, answers:{}, size:"", details:"", ...drafts.get(next), step:1});
+    update({
+      type: next, inspiration: undefined, dismissedInspiration: undefined,
+      answers: {}, size: "", details: "", ...drafts.get(next), step: 1,
+    });
   }
   async function copy() {
     try {
@@ -109,19 +113,19 @@ export default function Quote({ close, initial, drafts }: Props) {
               <Image src={inspiration.src} width={110} height={82} alt="" unoptimized />
               <div><small>Inspiracja</small>{inspiration.title}</div>
               <button type="button" aria-label="Usuń inspirację z wyceny"
-                onClick={() => { update({ inspiration: undefined }); type.current?.focus(); }}>
+                onClick={() => { update({ inspiration: undefined, dismissedInspiration: inspiration.id }); type.current?.focus(); }}>
                 <span className="plus" />
               </button>
             </div>}
             {options.filter(item=>item.inspiration?.id!==inspiration?.id).map(item=>
               <button type="button" key={item.inspiration?.id} className={styles.suggestion}
-                onClick={()=>update({inspiration:item.inspiration})}>
+                onClick={()=>update({inspiration:item.inspiration, dismissedInspiration:undefined})}>
                 {inspiration?"Zmień na":"Dodaj inspirację"} · {item.inspiration?.title}
               </button>)}
             <p>Przygotujesz wiadomość do pracowni. Wyślesz ją w swojej aplikacji SMS.</p>
           </Step>
           <Step title={stepNames[1]}>
-            <small>Wypełnij tylko te pola, które już znasz.</small>
+            <small><strong>{draft.type}</strong> · Wszystkie pola są opcjonalne.</small>
             <div className={styles.options}>
               {questions[draft.type]?.map(([label,...values])=>
                 <label key={label}>{label}
@@ -139,6 +143,10 @@ export default function Quote({ close, initial, drafts }: Props) {
                 <input id={id+"-size"} maxLength={90} value={draft.size} placeholder="np. 220 × 240 × 60 cm"
                   onChange={e=>update({size:e.target.value})}/></div>
             </div>
+            <details className={styles.measure}>
+              <summary>Jak podać wymiary?<span className="plus" aria-hidden="true"/></summary>
+              <p>Podaj szerokość, wysokość i głębokość w centymetrach. Jeśli znasz tylko jeden wymiar, dopisz, czego dotyczy, np. „ściana 315 cm”.</p>
+            </details>
             <div className={styles.description}>
               <label htmlFor={id+"-description"}>Szczegóły projektu</label>
               <small>{draft.details.length} / {detailsLimit}</small>

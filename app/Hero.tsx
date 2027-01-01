@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Arrow, Modal, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
@@ -12,22 +12,74 @@ type Props = {
   visitGallery: () => void;
 };
 
+// Only fade the previous photograph out when the next one is ready to paint.
+const Backdrop = memo(function Backdrop({ index, pinned, load }: {
+  index: number;
+  pinned: boolean;
+  load: (index: number) => Promise<void>;
+}) {
+  const reduced = useReducedMotion();
+  const [visible, setVisible] = useState(index);
+  const [failed, setFailed] = useState<number | null>(null);
+  const room = rooms[visible];
+
+  useEffect(() => {
+    if (index === visible) return;
+    let active = true;
+    load(index).then(() => {
+      if (!active) return;
+      setFailed(null);
+      setVisible(index);
+    }, () => {
+      if (!active) return;
+      setFailed(index);
+      setVisible(index);
+    });
+    return () => { active = false; };
+  }, [index, visible, load]);
+
+  const duration = reduced ? 0 : .42;
+  return <div className="backdrop" aria-busy={visible !== index}>
+    <AnimatePresence initial={false}>
+      <motion.div key={room.src} className={"scene scene-"+visible}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: { delay: duration, duration: 0 } }}
+        transition={{ duration }}>
+        {failed === visible
+          ? <Image src={room.src} alt={room.alt} fill sizes="100px"/>
+          : <Image unoptimized src={room.src} alt={room.alt} fill loading="eager" fetchPriority="high"
+              onError={() => setFailed(visible)}/>}
+        <RoomTrace index={visible} pinned={pinned}/>
+      </motion.div>
+    </AnimatePresence>
+  </div>;
+});
+
 export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [hotspot, setHotspot] = useState<number | null>(null);
   const [pinned, setPinned] = useState(false);
-  const reduced = useReducedMotion();
   const room = rooms[index];
 
   // Decode only the image the visitor is about to select.
-  const upcoming = useRef<HTMLImageElement | null>(null);
-  function prepare(i: number) {
-    if (i === index || upcoming.current?.getAttribute("src") === rooms[i].src) return;
-    if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+  const upcoming = useRef<{index: number; ready: Promise<void>} | null>(null);
+  const load = useCallback((i: number) => {
+    if (upcoming.current?.index === i) return upcoming.current.ready;
     const image = new window.Image();
     image.src = rooms[i].src;
-    upcoming.current = image;
-    void image.decode().catch(() => { if (upcoming.current === image) upcoming.current = null; });
+    const ready = image.decode();
+    upcoming.current = { index: i, ready };
+    void ready.catch(() => {
+      if (upcoming.current?.ready === ready) upcoming.current = null;
+    });
+    return ready;
+  }, []);
+
+  function prepare(i: number) {
+    if (i === index) return;
+    if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    void load(i);
   }
 
   function show(next: number) {
@@ -55,18 +107,7 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
       }
       show(next);
     }}>
-    <div className="backdrop">
-      <AnimatePresence initial={false}>
-        <motion.div key={room.src} className={"scene scene-"+index}
-          initial={{ opacity: 0, scale: reduced ? 1 : 1.015 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, transition: { delay: reduced ? 0 : .48, duration: 0 } }}
-          transition={{ duration: reduced ? 0 : .48, scale: { duration: reduced ? 0 : .52, ease: [.22, .61, .36, 1] } }}>
-          <Image unoptimized src={room.src} alt={room.alt} fill loading="eager" fetchPriority="high"/>
-          <RoomTrace index={index} pinned={pinned}/>
-        </motion.div>
-      </AnimatePresence>
-    </div>
+    <Backdrop index={index} pinned={pinned} load={load}/>
     <button className="toggle-trace" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
         <path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4l9 5v10"/>
@@ -106,7 +147,8 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
           <button type="button" key={r.id} aria-current={index === i ? "true" : undefined}
             onPointerEnter={()=>prepare(i)} onFocus={()=>prepare(i)}
             aria-label={`Pokaż projekt: ${r.name}`} onClick={() => show(i)}>
-            <Image src={r.src} alt="" width={100} height={60} sizes="(max-width: 760px) 48px, 90px" fetchPriority="low"/>
+            <span className="room-thumb"><Image src={r.src} alt="" width={100} height={60} sizes="90px" fetchPriority="low"/></span>
+            <span className="room-label">{r.name}</span>
           </button>)}
       </div>
       <a href="#o-nas" className="scroll"><Arrow direction="down"/>Przewiń</a>

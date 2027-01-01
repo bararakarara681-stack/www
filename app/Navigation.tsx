@@ -13,13 +13,21 @@ export default function Navigation({ quote }: { quote: (section: string) => void
   useEffect(() => {
     const top = new IntersectionObserver(([entry]) => setCompact(!entry.isIntersecting));
     top.observe(document.querySelector(".sentinel")!);
-    // Keep a narrow activation band just below the header, even on ultrawide screens.
-    const tracker = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      }
-    }, { rootMargin: "-29% 0px -69% 0px" });
-    document.querySelectorAll("main > section[id], footer").forEach(section => tracker.observe(section));
+    // The active band follows viewport height, including after device rotation.
+    const sections = document.querySelectorAll("main > section[id], footer");
+    let tracker: IntersectionObserver;
+    function observeSections() {
+      tracker?.disconnect();
+      const y = Math.round(window.innerHeight * .3);
+      tracker = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      }, { rootMargin: `-${y}px 0px -${window.innerHeight - y - 1}px 0px` });
+      sections.forEach(section => tracker.observe(section));
+    }
+    observeSections();
+    window.addEventListener("resize", observeSections);
     // On tall screens the footer can stay entirely below the activation band.
     const bottom = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting));
     bottom.observe(document.querySelector(".footer-line")!);
@@ -27,6 +35,7 @@ export default function Navigation({ quote }: { quote: (section: string) => void
     const reset = () => setMenu(false);
     desktop.addEventListener("change", reset);
     return () => {
+      window.removeEventListener("resize", observeSections);
       top.disconnect();
       tracker.disconnect();
       bottom.disconnect();

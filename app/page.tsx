@@ -45,7 +45,7 @@ function Studio() {
     <AnimatedContent className="portrait" distance={0} duration={.92} wipe="up">
       <Image src="/images/studio.webp" alt="Dłoń stolarza odmierzającego ołówkiem długość deski orzechowej" width={1000} height={1250} unoptimized/>
     </AnimatedContent>
-    <AnimatedContent distance={24} duration={.65}>
+    <AnimatedContent distance={0} duration={.5}>
       <Overline>O nas</Overline>
       <h2><span>Wygoda</span> <span>zaczyna</span> <span>się od</span> <span><em>proporcji.</em></span></h2>
       <p>Wysokość blatu poczujesz przy krojeniu warzyw. Głębokość szafy docenisz, gdy powiesisz w niej zimowy płaszcz.</p>
@@ -132,11 +132,14 @@ export default function Page() {
   function open(preset?: QuotePreset) {
     const target = preset ?? preference.current ?? {type: services[0][0]};
     const existing = saved.get(target.type);
-    const changed = target.inspiration && target.inspiration.id !== existing?.inspiration?.id;
+    // A removed photo stays removed when the same entry point is used again.
+    const suggested = target.inspiration;
+    const changed = suggested && suggested.id !== existing?.inspiration?.id
+      && suggested.id !== existing?.dismissedInspiration;
     setDraft({
       town: "", size: "", details: "", answers: {}, step: 1,
-      ...existing, ...target,
-      ...(changed ? {step: 1} : {}),
+      ...existing, type: target.type,
+      ...(changed ? { step: 1, inspiration: suggested, dismissedInspiration: undefined } : {}),
     });
   }
 

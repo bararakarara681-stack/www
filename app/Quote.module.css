@@ -121,3 +121,19 @@
   .fields .options select { margin-top:3px }
   .dialog :global(.stepper__body) { padding-top:0 }
 }
+.measure summary {
+  justify-content:flex-start;
+  gap:10px;
+  color:var(--gold);
+  font-size:14px;
+}
+.measure :global(.plus) { width:13px }
+.fields .measure p {
+  margin:0 0 8px;
+  padding:0 12px;
+  border-left:1px solid var(--gold);
+  color:var(--secondary);
+  font-size:14px;
+}
+.measure + .description label { margin-top:0 }
+.fields small strong { color:var(--gold); font-weight:500 }

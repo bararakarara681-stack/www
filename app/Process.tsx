@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { Arrow, Overline, useSwipe } from "./ui";
+import { Arrow, Overline, SlideButtons, useSwipe } from "./ui";
 import styles from "./Process.module.css";
 
 const stages = [
@@ -122,10 +122,7 @@ export default function Process({ quote }: { quote: () => void }) {
             </div>)}
         </div>
         <div className={styles.actions}>
-          <div className="slide-buttons">
-            <button type="button" className="circle" aria-label="Poprzedni etap" onClick={() => move(-1)}><Arrow direction="left"/></button>
-            <button type="button" className="circle" aria-label="Następny etap" onClick={() => move(1)}><Arrow/></button>
-          </div>
+          <SlideButtons move={move} labels={["Poprzedni etap", "Następny etap"]}/>
           <button type="button" className="text-link" onClick={quote} aria-haspopup="dialog">Wyceń podobny mebel <Arrow direction="out"/></button>
         </div>
       </div>

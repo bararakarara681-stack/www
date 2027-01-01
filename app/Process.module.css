@@ -3,7 +3,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: clamp(585px, 100svh - 72px, 1020px);
+  min-height: clamp(585px, 100svh - var(--header), 1020px);
   background: var(--surface);
   border-top: 1px solid var(--line);
   padding-bottom: clamp(36px, 5svh, 70px);
@@ -84,7 +84,7 @@
   align-items: baseline;
   gap: .45em;
   color: var(--gold);
-  font: 470 clamp(16px,1.3vw,24px)/1 'Geist Variable',sans-serif;
+  font: 470 clamp(16px,1.3vw,24px)/1 var(--body);
   letter-spacing: .03em;
   font-variant-numeric: tabular-nums;
   border-right: 1px solid var(--line);
@@ -164,7 +164,7 @@
   .scene { width: 57% }
   .ruler { margin-inline: var(--edge) }
   .actions :global(.slide-buttons) { gap: 8px }
-  .actions :global(.circle) { width: 44px; height: 44px }
+  .actions :global(.circle) { width: var(--touch); height: var(--touch) }
 }
 @media (min-width: 841px) and (min-aspect-ratio: 19/10) {
   .process { padding-bottom: 24px }
@@ -200,7 +200,7 @@
 }
 @media (max-width: 620px) {
   .scene { width: 100% }
-  .process { min-height: calc(100svh - 68px) }
+  .process { min-height: calc(100svh - var(--header)) }
   .story { grid-template-rows: auto 1fr }
   .copy { padding-bottom: 34px }
   .copy h2 { font-size: 9.6vw; letter-spacing: -.042em; margin-bottom: 25px }

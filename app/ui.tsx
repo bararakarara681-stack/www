@@ -22,10 +22,16 @@ export function Overline({ children }: { children: React.ReactNode }) {
   </svg>{children}</div>;
 }
 
-export function SlideButtons({ move }: { move: (delta: number) => void }) {
+/** Localized controls for a pair of arrows, with optional direct selection in between. */
+export function SlideButtons({ move, labels, children }: {
+  move: (delta: number) => void;
+  labels: [previous: string, next: string];
+  children?: React.ReactNode;
+}) {
   return <div className="slide-buttons">
-    <button className="circle" aria-label="Poprzedni projekt" onClick={() => move(-1)}><Arrow direction="left" /></button>
-    <button className="circle" aria-label="Następny projekt" onClick={() => move(1)}><Arrow /></button>
+    <button type="button" className="circle" aria-label={labels[0]} onClick={() => move(-1)}><Arrow direction="left" /></button>
+    {children}
+    <button type="button" className="circle" aria-label={labels[1]} onClick={() => move(1)}><Arrow /></button>
   </div>;
 }
 
@@ -35,12 +41,13 @@ export function useSwipe(move: (delta: number) => void) {
     onTouchStart(e: React.TouchEvent) {
       pointer.current = e.touches.length === 1 ? [e.touches[0].clientX,e.touches[0].clientY] : null;
     },
+    onTouchCancel() { pointer.current = null; },
     onTouchEnd(e: React.TouchEvent) {
       if (!pointer.current) return;
       const dx = e.changedTouches[0].clientX - pointer.current[0];
       const dy = e.changedTouches[0].clientY - pointer.current[1];
-      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) move(dx > 0 ? -1 : 1);
       pointer.current = null;
+      if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 1.5)) move(dx > 0 ? -1 : 1);
     },
   };
 }

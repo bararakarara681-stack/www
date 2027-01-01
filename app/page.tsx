@@ -12,7 +12,7 @@ import Hero from "./Hero";
 import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
-import Blueprint from "./Blueprint";
+import FurniturePlan from "./FurniturePlans";
 import Materials from "./Materials";
 import Process from "./Process";
 import Guide from "./Guide";
@@ -53,33 +53,37 @@ function Studio() {
   </section>;
 }
 
+function ServiceDrawing({ selected, inline = false }: { selected: number | null; inline?: boolean }) {
+  const plan = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const media = gsap.matchMedia();
+    const layout = inline ? "(max-width: 760px)" : "(min-width: 761px)";
+    media.add(`${layout} and (prefers-reduced-motion: no-preference)`, () => {
+      const paths = plan.current!.querySelectorAll<SVGGeometryElement>("path,rect,circle,ellipse");
+      const length = (_index: number, element: SVGGeometryElement) => element.getTotalLength();
+      gsap.timeline({
+        scrollTrigger: { trigger: plan.current, start: "top 94%", once: true },
+      })
+        .fromTo(paths, { strokeDasharray: length, strokeDashoffset: length, opacity: .1 },
+          { strokeDashoffset: 0, opacity: 1, duration: .65, stagger: { amount: .35 }, ease: "power2.out", clearProps: "strokeDasharray,strokeDashoffset,opacity" })
+        .from("text", { opacity: 0, duration: .35, stagger: .045 }, "-=.35");
+    });
+    return () => media.revert();
+  }, { scope: plan, dependencies: [selected], revertOnUpdate: true });
+  return <div className="plan" ref={plan}><FurniturePlan service={selected}/></div>;
+}
+
 function Offer({ quote, selected, setSelected }: {
   quote: () => void;
   selected: number | null;
   setSelected: (index: number | null) => void;
 }) {
 
-  const plan = useRef<HTMLDivElement>(null);
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      const paths = plan.current!.querySelectorAll<SVGGeometryElement>("path,rect,circle");
-      const length = (_index: number, element: SVGGeometryElement) => element.getTotalLength();
-      gsap.timeline({
-        scrollTrigger: { trigger: plan.current, start: "top 88%", once: true },
-      })
-        .fromTo(paths, { strokeDasharray: length, strokeDashoffset: length, opacity: 0 },
-          { strokeDashoffset: 0, opacity: 1, duration: .85, stagger: .018, ease: "power2.out", clearProps: "strokeDasharray,strokeDashoffset,opacity" })
-        .from("text", { opacity: 0, duration: .4, stagger: .055 }, "-=.4");
-    });
-    return () => media.revert();
-  }, { scope: plan });
-
   return <section id="oferta" className="offer section">
     <div className="drawing">
       <Overline>Oferta</Overline>
       <h2>Meble <em>na wymiar</em></h2>
-      <div className="plan" ref={plan}><Blueprint /></div>
+      <ServiceDrawing selected={selected}/>
     </div>
     <div className="services">
       {services.map(([title, description], i) =>
@@ -90,6 +94,7 @@ function Offer({ quote, selected, setSelected }: {
           </button></h3>
           <div className="answer" id={`service-${i}`} inert={selected !== i}>
             <div>
+              {selected === i && <ServiceDrawing selected={i} inline/>}
               <p>{description}</p>
               <button className="text-link" onClick={quote} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
             </div>
@@ -129,7 +134,7 @@ export default function Page() {
   }
 
   return <MotionConfig reducedMotion="user">
-    <a className="skip" href="#o-nas">Przejdź do treści</a>
+    <a className="skip" href="#start">Przejdź do treści</a>
     <Navigation quote={openForSection}/>
     <main>
       <Hero index={room} onSelect={setRoom} quote={() => openForSection("start")} />

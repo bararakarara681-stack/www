@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { nav } from "./data";
+import { nav, phone, phoneLabel } from "./data";
 import { Arrow, Wordmark } from "./ui";
 
 export default function Navigation({ quote }: { quote: (section: string) => void }) {
   const [active, setActive] = useState("start");
+  const [atEnd, setAtEnd] = useState(false);
+  const current = atEnd ? "kontakt" : active;
   const [menu, setMenu] = useState(false);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
@@ -11,15 +13,21 @@ export default function Navigation({ quote }: { quote: (section: string) => void
     top.observe(document.querySelector(".sentinel")!);
     // Keep a narrow activation band just below the header, even on ultrawide screens.
     const tracker = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+      for (const entry of entries) {
+        if (entry.isIntersecting) setActive(entry.target.id === "pytania" ? "kontakt" : entry.target.id);
+      }
     }, { rootMargin: "-29% 0px -69% 0px" });
-    document.querySelectorAll("main > section, footer").forEach(section => tracker.observe(section));
+    document.querySelectorAll("main > section[id], footer").forEach(section => tracker.observe(section));
+    // On tall screens the footer can stay entirely below the activation band.
+    const bottom = new IntersectionObserver(([entry]) => setAtEnd(entry.isIntersecting));
+    bottom.observe(document.querySelector(".footer-line")!);
     const desktop = matchMedia("(min-width: 961px)");
     const reset = () => setMenu(false);
     desktop.addEventListener("change", reset);
     return () => {
       top.disconnect();
       tracker.disconnect();
+      bottom.disconnect();
       desktop.removeEventListener("change", reset);
     };
   }, []);
@@ -56,9 +64,14 @@ export default function Navigation({ quote }: { quote: (section: string) => void
         </button>
         <nav id="navigation" aria-label="Główna">
           {nav.map(([id, name]) => <a key={id} href={"#"+id} onClick={() => setMenu(false)}
-            aria-current={active === id ? "location" : undefined}>{name}</a>)}
+            aria-current={current === id ? "location" : undefined}>{name}<Arrow direction="down"/></a>)}
+          <a className="menu-phone" href={"tel:" + phone} onClick={() => setMenu(false)}>
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+              <path d="M5 2h3l2 5-2.6 2.6a15 15 0 0 0 7 7L17 14l5 2v3c0 1.7-1.6 3.1-3.4 2.8A20 20 0 0 1 2.2 5.4 3 3 0 0 1 5 2Z" />
+            </svg>{phoneLabel}
+          </a>
         </nav>
-        <button className="quote" aria-haspopup="dialog" onClick={() => {setMenu(false); quote(active);}}>
+        <button className="quote" aria-haspopup="dialog" onClick={() => {setMenu(false); quote(current);}}>
           <span><span className="full">Zapytaj o wycenę</span><span className="short">Wycena</span></span><Arrow direction="out" />
         </button>
       </div>

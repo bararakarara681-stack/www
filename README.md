@@ -2,6 +2,8 @@
 
 Polskojęzyczna witryna pracowni mebli na wymiar. Next.js App Router, React i TypeScript. Motion obsługuje przejścia między wizualizacjami, GSAP i ScrollTrigger animują sekcję pracowni i rysunek techniczny. Fonty i grafiki są częścią projektu.
 
+Wspólne style, interakcje i sposób dodawania rysunków opisuje [system wizualny Proportio Studio](DESIGN.md).
+
 ## Uruchomienie
 
 Użyj Node.js 24 i npm. W katalogu z plikiem `package.json` wykonaj kolejno poniższe polecenia.
@@ -32,7 +34,11 @@ Domyślny port to 3000. Na Vercel wystarczy preset Next.js i katalog główny te
 
 W `public/reels/` są cztery demonstracyjne rolki MP4 z animacjami składania mebli oraz klatki początkowe WebP. Wymień pliki parami pod istniejącymi nazwami (`kuchnia`, `garderoba`, `salon`, `lazienka`). Zalecane proporcje to 9:16, kodek H.264, 10–15 sekund na rolkę. Odtwarzacz jest wyciszony. W przypadku wypowiedzi w filmie dodaj napisy. Uaktualnij nazwy i opisy w tablicy `rooms` w `app/data.ts` i zmień podpis „Rolki demonstracyjne” po dodaniu autentycznych nagrań.
 
-Odtwarzanie rozpoczyna się w widocznej sekcji, a kolejny film startuje po zakończeniu bieżącego. W trybie ograniczonego ruchu każdy film wymaga ręcznego uruchomienia. Slider obsługuje gest poziomy, pauzę i klawisze strzałek. Sekcja jest dostępna przez `#realizacje` i poprzedni odnośnik `#projekty`.
+W pobliżu galerii strona ładuje źródło tylko bieżącej rolki i podglądy WebP. Odtwarzanie rozpoczyna się w widocznej sekcji, a kolejny film startuje po zakończeniu bieżącego. Numer wybiera rolkę, suwak zmienia czas odtwarzania. Otwarcie mobilnego menu lub wyceny wstrzymuje film. W trybie ograniczonego ruchu każdy film wymaga ręcznego uruchomienia. Slider obsługuje gest poziomy, pauzę i klawisze strzałek. Sekcja jest dostępna przez `#realizacje` i poprzedni odnośnik `#projekty`.
+
+## Nawigacja i oferta
+
+Miniatury na pierwszym ekranie pokazują wnętrza z tablicy `rooms`. Przejście do innego wnętrza zmienia opis, detale oraz kontekst wyceny. Na telefonie menu pozwala też zadzwonić do studia. Sekcja `#oferta` pokazuje rysunki dopasowane do siedmiu rodzajów zabudowy, na małym ekranie bezpośrednio w rozwiniętej pozycji.
 
 ## Porównanie i wycena
 

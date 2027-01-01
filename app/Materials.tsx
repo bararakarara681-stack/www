@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { finishes } from "./data";
 import { Arrow, Overline } from "./ui";
@@ -28,19 +28,19 @@ export default function Materials({ selected, onSelect, quote }: Props) {
       <h2 id="materials-title">Jedna kuchnia,<br/><em>trzy wykończenia.</em></h2>
     </div>
 
-    <div className="comparison">
+    <div className="comparison" style={{ "--split": `${split}%` } as CSSProperties}>
       <Image key={current.src} unoptimized src={current.src} alt={`Wizualizacja kuchni. ${current.title}.`} fill />
       {compare && <>
         <div className="comparison-left" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
           <Image unoptimized src={other.src} alt={`Ten sam układ kuchni. ${other.title}.`} fill />
         </div>
-        <div className="comparison-handle" style={{ left: split + "%" }} aria-hidden="true">
+        <div className="comparison-handle" aria-hidden="true">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="m19 18-6 6 6 6m10-12 6 6-6 6"/>
           </svg>
         </div>
         <div className="comparison-labels" aria-hidden="true">
-          <span>{other.label}</span><span>{current.label}</span>
+          <div><span>{other.label}</span></div><div><span>{current.label}</span></div>
         </div>
         <input type="range" min="0" max="100" value={split} aria-label="Porównaj wykończenia kuchni"
           aria-valuetext={`${other.label} ${split}%, ${current.label} ${100 - split}%`}

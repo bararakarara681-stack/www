@@ -27,11 +27,18 @@ export default function Hero({ index, onSelect, quote }: Props) {
 
   return <>
   <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
+    aria-roledescription="karuzela"
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
       if (e.key === "Escape") setHotspot(null);
-      if (e.key === "ArrowLeft") move(-1);
-      if (e.key === "ArrowRight") move(1);
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      e.preventDefault();
+      const next = nextIndex(index, e.key === "ArrowLeft" ? -1 : 1);
+      const target = e.target as HTMLElement;
+      if (target.closest(".thumbnails, .markers")) {
+        e.currentTarget.querySelectorAll<HTMLButtonElement>(".thumbnails button")[next]?.focus({ preventScroll: true });
+      }
+      show(next);
     }}>
     <div className="backdrop">
       <AnimatePresence initial={false}>
@@ -40,7 +47,7 @@ export default function Hero({ index, onSelect, quote }: Props) {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, transition: { delay: reduced ? 0 : .65, duration: 0 } }}
           transition={{ duration: reduced ? 0 : .65, scale: { duration: reduced ? 0 : 1.6, ease: [.22, .61, .36, 1] } }}>
-          <Image unoptimized src={room.src} alt={room.alt} fill preload={index === 0}/>
+          <Image unoptimized src={room.src} alt={room.alt} fill loading="eager" fetchPriority="high"/>
         </motion.div>
       </AnimatePresence>
     </div>
@@ -48,9 +55,9 @@ export default function Hero({ index, onSelect, quote }: Props) {
       <span className="plus" aria-hidden="true" /> Detale
     </button>
     <div className="intro">
-      <Overline>Proportio Studio</Overline>
+      <Overline><span className="room-caption" key={room.id}>{room.name}<span aria-hidden="true"> / </span>{room.title}</span></Overline>
       <div className="copy" key={room.src}>
-        <h1>{room.headline}<br/><em>{room.phrase}</em></h1>
+        <h1>{room.headline} <br/><em>{room.phrase}</em></h1>
         <p>{room.body}</p>
       </div>
       <div className="actions">
@@ -62,6 +69,7 @@ export default function Hero({ index, onSelect, quote }: Props) {
       {room.details.map(({x, y, title, text}, n) =>
         <div className="marker" style={{left: x+"%", top: y+"%"}} key={title}>
           <button type="button" aria-label={title} aria-expanded={hotspot === n} aria-controls={`detail-${n}`}
+            aria-describedby={hotspot === n ? `detail-${n}` : undefined}
             onClick={e => {e.stopPropagation(); setHotspot(hotspot === n ? null : n);}}
             onBlur={() => setHotspot(null)}>
             <span className="plus" />
@@ -72,18 +80,20 @@ export default function Hero({ index, onSelect, quote }: Props) {
         </div>)}
     </div>
     <div className="hero-end">
-      <div className="progress">
-        <span className="current" aria-live="polite" aria-atomic="true">0{index + 1}<span className="sr-only"> {room.name}</span></span>
-        <div className="rail">
-          {rooms.map((r, i) => <button key={r.name} aria-current={index === i ? "true" : undefined} aria-label={`Pokaż projekt: ${r.name}`} onClick={() => show(i)} />)}
-          <span style={{transform: `translateX(${index * 100}%)`}} />
-        </div>
-        <span className="total">0{rooms.length}</span>
+      <div className="thumbnails" role="group" aria-label="Wybierz wnętrze">
+        {rooms.map((r, i) =>
+          <button type="button" key={r.id} aria-current={index === i ? "true" : undefined}
+            aria-label={`Pokaż projekt: ${r.name}`} onClick={() => show(i)}>
+            <Image src={r.src} alt="" width={100} height={60} sizes="(max-width: 760px) 48px, 90px" fetchPriority="low"/>
+          </button>)}
       </div>
       <a href="#o-nas" className="scroll"><Arrow direction="down"/>Przewiń</a>
       <div className="control">
-        <span key={index}>{room.name}</span>
-        <SlideButtons move={move} />
+        <div className="progress" aria-hidden="true">
+          <span className="current">0{index + 1}</span><span className="total">0{rooms.length}</span>
+        </div>
+        <span className="sr-only" role="status">{index + 1} z {rooms.length}. {room.name}. {room.title}.</span>
+        <SlideButtons move={move} labels={["Poprzedni projekt", "Następny projekt"]}/>
       </div>
     </div>
   </section>

@@ -163,3 +163,90 @@ test("zmiana etapów współpracy gestem i strzałkami przy włączonych animacj
   await drag(350, 240);
   await expect(selected).toHaveAccessibleName("Rozmowa");
 });
+
+test("wybór wnętrza klawiaturą i oznaczenie końca strony", async ({ page, isMobile }) => {
+  const selector = page.getByRole("group", { name: "Wybierz wnętrze" });
+  await expect(selector.getByRole("button")).toHaveCount(4);
+  const first = selector.getByLabel("Pokaż projekt: Kuchnia");
+  if (isMobile) {
+    await first.press("ArrowRight");
+  } else {
+    const marker = page.getByRole("button", { name: "Blat z marmuru" });
+    await marker.click();
+    await expect(marker).toHaveAttribute("aria-expanded", "true");
+    await marker.press("ArrowRight");
+  }
+  const next = selector.getByLabel("Pokaż projekt: Garderoba");
+  await expect(next).toBeFocused();
+  await expect(next).toHaveAttribute("aria-current", "true");
+  await next.press("ArrowLeft");
+  await expect(first).toBeFocused();
+  if (isMobile) await page.setViewportSize({ width: 768, height: 1024 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator('nav [href="#kontakt"]')).toHaveAttribute("aria-current", "location");
+});
+
+test("rysunek oferty, wycena właściwego mebla i ręczne kopiowanie SMS", async ({ page, isMobile }) => {
+  const offer = page.locator("#oferta");
+  await page.locator('.intro [href="#oferta"]').click();
+  const drawings = new Set<string>();
+  const entries = offer.locator(".service h3 button");
+  await expect(entries).toHaveCount(7);
+  for (const button of await entries.all()) {
+    if (await button.getAttribute("aria-expanded") !== "true") await button.click();
+    const plan = offer.locator(isMobile ? ".answer:not([inert]) .plan svg" : ".drawing .plan svg");
+    await expect(plan).toBeVisible();
+    drawings.add(await plan.innerHTML());
+  }
+  expect(drawings.size).toBe(7);
+  await offer.locator(".answer:not([inert])").getByRole("button", { name: "Zapytaj o wycenę" }).click();
+  const form = page.getByRole("dialog");
+  await expect(form.getByLabel("Rodzaj zabudowy")).toHaveValue("Zabudowy przedpokoju");
+  await form.getByLabel("Szczegóły projektu").fill("Ławka z szufladą na buty. ".repeat(24));
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  const copy = form.getByRole("button", { name: "Kopiuj tekst" });
+  await expect(copy).toBeInViewport();
+  await copy.click();
+  await expect(form.getByRole("status")).toContainText("Skopiuj zaznaczony tekst");
+  const preview = await form.locator(".message-preview p").textContent();
+  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe(preview?.trim());
+  await expect(form.getByRole("link", {name: "Otwórz SMS"})).toBeInViewport();
+});
+
+test("jedno źródło filmu, przewijanie i wybór rolki po numerze", async ({ page }) => {
+  const gallery = page.locator("#realizacje");
+  await expect(gallery.locator("video[src]")).toHaveCount(0);
+  await page.locator(".intro .filled").click();
+  await expect(gallery.locator("video[src]")).toHaveCount(1);
+  const video = gallery.locator("video");
+  await gallery.getByLabel("Odtwórz rolkę").click();
+  const timeline = gallery.getByRole("slider", { name: "Przewiń rolkę" });
+  await expect(timeline).toBeEnabled();
+  await gallery.getByLabel("Wstrzymaj rolkę").click();
+  await timeline.press("Home");
+  await timeline.press("ArrowRight");
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeCloseTo(.1, 1);
+  await expect(video).toHaveAttribute("src", "/reels/kuchnia.mp4");
+  await gallery.getByLabel("Pokaż rolkę: Salon").click();
+  await expect(video).toHaveAttribute("src", "/reels/salon.mp4");
+  await expect(video).toHaveJSProperty("paused", true);
+  await expect(gallery.locator(".reel.before img, .reel.after img")).toHaveCount(2);
+  await gallery.getByLabel("Pokaż rolkę: Salon").press("ArrowRight");
+  await expect(gallery.getByLabel("Pokaż rolkę: Łazienka")).toBeFocused();
+  await expect(video).toHaveAttribute("src", "/reels/lazienka.mp4");
+});
+
+test("przy końcach suwaka widać podpis właściwego materiału i cały uchwyt", async ({ page }) => {
+  const region = page.locator(".comparison");
+  const slider = region.getByRole("slider");
+  const labels = region.locator(".comparison-labels span");
+  for (const key of ["Home", "End"]) {
+    await slider.press(key);
+    await expect(labels.nth(key === "Home" ? 0 : 1)).toBeHidden();
+    await expect(labels.nth(key === "Home" ? 1 : 0)).toBeVisible();
+    const frame = (await region.boundingBox())!;
+    const handle = (await region.locator(".comparison-handle svg").boundingBox())!;
+    expect(handle.x).toBeGreaterThanOrEqual(frame.x);
+    expect(handle.x + handle.width).toBeLessThanOrEqual(frame.x + frame.width);
+  }
+});

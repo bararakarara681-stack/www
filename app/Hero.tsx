@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { Arrow, Overline, SlideButtons, nextIndex, platformIcons, useSwipe } from "./ui";
+import { Arrow, SlideButtons, nextIndex, platformIcons, useSwipe } from "./ui";
 import { Lighting } from "./Lighting";
 import { RoomTrace } from "./RoomTrace";
 import { company, rooms } from "./data";
@@ -26,7 +26,7 @@ function Rating({ platform }: { platform: keyof typeof company.ratings }) {
       {platformIcons[platform]}
     </svg>
     {label}
-    <svg className="rating-stars" viewBox="0 0 100 20" aria-hidden="true">
+    <svg viewBox="0 0 100 20" aria-hidden="true">
       <defs>
         <linearGradient id={`stars-${platform}`}>
           <stop offset={score / 5} stopColor="currentColor"/>
@@ -175,7 +175,7 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
   return <motion.section ref={section} id="start" data-night={night} style={{ "--drift": drift } as React.CSSProperties} className="hero" aria-label="Meble na wymiar" {...swipe}
     aria-roledescription="karuzela"
     onFocus={e => {
-      if (e.target.matches(":focus-visible") && !e.target.closest(".hero-play")) setPlaying(false);
+      if (e.target.matches(":focus-visible")) setPlaying(false);
     }}
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
@@ -190,20 +190,11 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
       show(next);
     }}>
     <Backdrop index={index} load={load}/>
-    <div className="hero-tools">
+    <div className="intro">
       <div className="hero-ratings" role="group" aria-label="Średnie ocen">
         <Rating platform="Facebook"/>
         <Rating platform="Google"/>
       </div>
-      <button type="button" className="hero-play" onClick={() => setPlaying(!playing)}
-        aria-label={playing ? "Wstrzymaj pokaz wnętrz" : "Włącz pokaz wnętrz"}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          {playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z"/> : <path d="M7 3v18l14-9z"/>}
-        </svg>
-      </button>
-    </div>
-    <div className="intro">
-      <Overline><span className="room-caption" key={room.id}>{room.name}<span aria-hidden="true"> / </span>{room.title}</span></Overline>
       <div className="copy" key={room.src}>
         <h1>{room.headline} <br/><em>{room.phrase}</em></h1>
         <p>{room.body}</p>

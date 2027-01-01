@@ -249,7 +249,8 @@ test("jedno źródło filmu, przewijanie i wybór rolki po numerze", async ({ pa
 
 test("oceny pozostają widoczne, a rysunek pojawia się tylko na czas zmiany wnętrza", async ({ page }) => {
   const hero = page.locator("#start");
-  await expect(hero.getByRole("button", { name: /rysunek/i })).toHaveCount(0);
+  await expect(hero.getByRole("button", { name: /rysunek|pokaz wnętrz/i })).toHaveCount(0);
+  await expect(hero.locator(".overline")).toHaveCount(0);
   await expect(hero.locator(".room-trace")).toHaveCSS("opacity", "0");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await hero.getByLabel("Pokaż projekt: Garderoba").click();
@@ -257,9 +258,15 @@ test("oceny pozostają widoczne, a rysunek pojawia się tylko na czas zmiany wn�
   await expect(drawing).toHaveCSS("animation-name", "drafting");
   await expect(drawing).toHaveCSS("opacity", "1");
   await expect(drawing).toHaveCSS("opacity", "0");
-  for (const name of ["Facebook 4,8 na 5", "Google 4,9 na 5"]) {
-    await expect(hero.getByRole("img", { name })).toBeInViewport({ ratio: 1 });
-  }
+  const facebook = hero.getByRole("img", { name: "Facebook 4,8 na 5" });
+  const google = hero.getByRole("img", { name: "Google 4,9 na 5" });
+  await expect(facebook).toBeInViewport({ ratio: 1 });
+  await expect(google).toBeInViewport({ ratio: 1 });
+  const first = (await facebook.boundingBox())!;
+  const second = (await google.boundingBox())!;
+  expect(first.x).toBeCloseTo(second.x);
+  expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+  expect(second.y + second.height).toBeLessThan((await hero.locator("h1").boundingBox())!.y);
 });
 
 test("wycena zachowuje wybrane wnętrze po zakończeniu filmu", async ({page})=>{
@@ -411,10 +418,16 @@ test("pasek społecznościowy przy prawej krawędzi pozostaje dostępny po przew
     expect(url.hostname.replace(/^www\./, "")).toBe(host);
     await expect(link).toHaveAttribute("target", "_blank");
   }
+  const expectCentered = async () => {
+    await expect(links).toBeInViewport({ ratio: 1 });
+    const box = (await links.boundingBox())!;
+    const size = page.viewportSize()!;
+    expect(box.x + box.width).toBeCloseTo(size.width);
+    expect(box.y + box.height / 2).toBeCloseTo(size.height / 2);
+  };
+  await expectCentered();
   await page.locator("#zasieg").scrollIntoViewIfNeeded();
-  await expect(links).toBeInViewport();
-  const box = await links.boundingBox();
-  expect(Math.round(box!.x + box!.width)).toBe(page.viewportSize()!.width);
+  await expectCentered();
   await page.locator("header .quote").click();
   await expect(links).toBeHidden();
 });
@@ -455,26 +468,21 @@ test("porównanie rysunku i gotowej komody nie zmienia etapu", async ({ page }) 
 
 test("pokaz wnętrz, nocne oświetlenie i zatrzymanie po wyborze", async ({ page }) => {
   const hero = page.locator("#start");
-  const play = hero.getByRole("button", { name: "Włącz pokaz wnętrz" });
-  const pause = hero.getByRole("button", { name: "Wstrzymaj pokaz wnętrz" });
+  const status = hero.getByRole("status");
   await expect(hero.getByRole("button", { name: "Oświetlenie nocne" })).toHaveCount(0);
-  await expect(play).toBeVisible();
+  await expect(status).toHaveAttribute("aria-live", "polite");
   await expect(hero.locator(".scene")).toHaveCSS("mask-image", "none");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect(pause).toBeVisible();
+  await expect(status).toHaveAttribute("aria-live", "off");
   await expect(hero).toHaveAttribute("data-night", "false");
   await expect(hero).toHaveAttribute("data-night", "true");
   await expect(hero.getByLabel("Pokaż projekt: Kuchnia")).toHaveAttribute("aria-current", "true");
   await expect(hero.locator(".scene-1 img")).toBeVisible({ timeout: 6000 });
   await expect(hero.locator(".scene-1")).not.toHaveCSS("mask-image", "none");
   await expect(hero).toHaveAttribute("data-night", "false");
-  await pause.click();
-  await expect(play).toBeVisible();
-  await play.click();
-  await expect(pause).toBeVisible();
   await expect(hero).toHaveAttribute("data-night", "true");
   await hero.getByLabel("Pokaż projekt: Salon").click();
-  await expect(play).toBeVisible();
+  await expect(status).toHaveAttribute("aria-live", "polite");
   await expect(hero).toHaveAttribute("data-night", "false");
   await expect(hero.locator(".scene-2 img")).toBeVisible();
 });

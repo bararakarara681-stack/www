@@ -116,8 +116,6 @@ h1 { font-size: clamp(76px,min(7.05vw,12vh),150px); line-height: .96; margin-lef
 h1 em { font-size: 1.02em; letter-spacing: -.04em }
 .intro p { margin: clamp(22px,3.8vh,44px) 0 clamp(32px,4.7vh,54px); max-width: 29em; font-weight: 400; font-size: clamp(16px,1.25vw,22px); line-height: 1.65; color: #f2efeb; text-wrap: pretty }
 .hero-end { position: absolute; inset: auto var(--edge) clamp(30px,5.5vh,68px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
-.room-caption { display: flex; align-items: center; gap: 1em; letter-spacing: .16em; animation: appear .5s var(--ease) }
-.room-caption span { color: #fff9; font-weight: 300 }
 /* Keep room names legible even when the four wood finishes look alike. */
 .thumbnails { display:flex; gap:clamp(10px,1vw,18px) }
 .thumbnails button {
@@ -134,13 +132,6 @@ h1 em { font-size: 1.02em; letter-spacing: -.04em }
 .thumbnails button[aria-current] .room-thumb { border-color:currentColor; box-shadow:0 3px 14px #0005, 0 0 14px #eacb991c }
 .thumbnails button:is([aria-current], :hover, :focus-visible) img { opacity:1 }
 .thumbnails button:hover:not([aria-current]) img { scale:1.08 }
-@media (max-width:760px) {
-  .hero .overline { gap:10px; font-size:clamp(10px,2.8vw,12px) }
-  .room-caption { gap:.7em; letter-spacing:.13em }
-}
-@media (max-width:360px) {
-  .hero .overline svg { display:none }
-}
 .progress,.control { display: flex; align-items: center }
 .progress { gap: 18px; font-variant-numeric: tabular-nums }
 .current { font-size: 20px; font-weight: 450; color: var(--gold) }
@@ -336,7 +327,6 @@ dialog[open]::backdrop { animation: appear .35s }
   .topline .brand { width: 135px }
   .topline nav { align-content: start }
   .hero { min-height: 100svh; padding-block: 76px 18px; align-items: center }
-  .hero .overline { margin-bottom: 12px; font-size: 10px }
   .intro h1 { font-size: clamp(36px, 11svh, 52px) }
   .intro p { margin: 14px 0; max-width: min(57vw, 29em); font-size: 15px; line-height: 1.4 }
   .intro .btn { min-height: var(--touch); padding-inline: 16px; font-size: 14px; gap: 12px }
@@ -620,58 +610,50 @@ summary .plus { color: var(--gold); flex-shrink: 0 }
   }
 }
 
-.hero-tools {
-  position:absolute; top:calc(var(--topline) + 22px); right:var(--edge);
-  display:flex; align-items:center; gap:12px; width:max-content;
+.hero-ratings {
+  width: fit-content;
+  margin-bottom: clamp(18px, 3svh, 36px);
+  padding: 2px 14px;
+  color: var(--ivory);
+  background: linear-gradient(115deg, #251a11e6, #140e09bf);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-float);
+  font-size: clamp(14px, 1.1vw, 18px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: none;
 }
-.hero-play, .hero-ratings {
-  display:flex; align-items:center; min-height:46px;
-  background:#19110cdb; backdrop-filter:blur(12px);
-  border:1px solid var(--line); border-radius:30px;
-  box-shadow:var(--shadow-float);
-}
-.hero-ratings { padding-inline:18px }
-.hero-play {
-  display:grid; place-items:center; flex:none; width:46px; height:46px;
-  color:var(--gold); border-radius:50%;
-}
-.hero-play:is(:hover, :focus-visible) { background-color:var(--panel); border-color:var(--gold); color:var(--ivory) }
 .hero-rating {
-  display:flex; align-items:center; gap:8px;
-  font-size:16px; font-weight:550; font-variant-numeric:tabular-nums; line-height:1;
+  display: grid;
+  grid-template-columns: 1.2em 1.65em 5.2em;
+  gap: .55em;
+  align-items: center;
+  padding-block: .6em;
 }
-.hero-rating svg { color:var(--gold) }
-.rating-stars { width:80px }
-.hero-rating + .hero-rating {
-  margin-left:16px; padding-left:16px; border-left:1px solid var(--line);
+.hero-rating + .hero-rating { border-top: 1px solid var(--line) }
+.hero-rating svg { color: var(--gold); width: 100%; height: auto }
+@media (max-width:760px) and (orientation:portrait) {
+  .hero { padding-top: 96px }
+  .hero-ratings {
+    margin-bottom: clamp(16px, 45svh - 280px, 104px);
+    font-size: clamp(14px, 3.75vw, 16px);
+  }
 }
-@media (max-width:960px) {
-  .hero-ratings { padding-inline:13px }
-  .hero-rating { font-size:14px; gap:6px }
-  .hero-rating svg:first-child { width:17px; height:17px }
-  .rating-stars { width:min(18vw,72px) }
-  .hero-rating + .hero-rating { margin-left:11px; padding-left:11px }
+@media (max-width:510px) and (orientation:portrait) {
+  .hero .intro p { max-width: 23em }
 }
-@media (min-width:761px) and (max-width:1100px) {
-  .hero { padding-top:calc(var(--topline) + 80px) }
+@media (max-width:360px) and (max-height:610px) {
+  .hero .intro p { font-size: 15px; line-height: 1.45; margin: 13px 0 16px }
 }
-@media (max-width:760px) {
-  .hero-tools { top:98px; right:50%; transform:translateX(50%) }
-}
-@media (max-width:460px) {
-  .hero-tools { width:calc(100% - var(--edge) * 2); gap:8px }
-  .hero-ratings { flex:1; padding-inline:0 }
-  .hero-rating { flex:1; justify-content:center; gap:clamp(3px,1.3vw,6px); font-size:clamp(12px,3.65vw,15px) }
-  .hero-rating + .hero-rating { margin:0; padding:0 }
-  .rating-stars { width:clamp(46px,calc(25vw - 30px),76px) }
-}
-@media (max-width:760px) and (max-height:680px) {
-  .hero { padding-top:148px }
-  .hero-tools { top:92px }
+@media (max-height:680px) and (orientation:portrait), (max-height:530px) and (orientation:landscape) {
+  .hero-ratings { padding: 1px 11px; font-size: 13px }
+  .hero-rating { padding-block: .46em }
 }
 @media (max-height:530px) and (orientation:landscape) {
-  .hero-tools { top:76px; right:var(--edge); transform:none }
-  .hero { padding-top:132px }
+  .hero-ratings { position: absolute; top: 76px; right: var(--edge); margin: 0 }
 }
 @media(max-width:760px),(max-aspect-ratio:4/5) {
   .scene { --crop:68% }
@@ -802,7 +784,6 @@ h1 { max-width:12em }
     background: linear-gradient(#0b0704bb, #0d09052b 20%, transparent 32%, #100a05a8 47%, #110d09ed 66%, #110d09 77%);
   }
   .hero .intro { width: 100% }
-  .hero .overline { text-shadow: 0 1px 5px #100905; color: #ffe4bb }
   .intro h1 { line-height: 1.01 }
 }
 @media (max-width: 760px) and (min-height: 681px) {
@@ -1035,8 +1016,7 @@ h1 { max-width:12em }
   .intro p { max-width:28em }
 }
 @media (max-width:760px) {
-  .hero .overline,.gallery-heading .overline { font-size:11px; letter-spacing:.14em }
-  .hero .room-caption { letter-spacing:.105em }
+  .gallery-heading .overline { font-size:11px; letter-spacing:.14em }
   .service-index { font-size:13px }
   .offer.section { padding-top:48px; row-gap:18px }
   .answer p,.questions p { line-height:1.6 }

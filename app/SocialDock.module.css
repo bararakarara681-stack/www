@@ -13,7 +13,6 @@
   border-right: 0;
   border-radius: 12px 0 0 12px;
   box-shadow: var(--shadow-float);
-  transition: top .35s var(--ease), translate .35s var(--ease);
 }
 :global(body:has(header.open,dialog[open])) .dock { display: none }
 .dock a {
@@ -61,15 +60,7 @@
   :global(header.compact) ~ .dock { --side: 26px }
   :global(header.compact) ~ .dock svg { width: 15px; height: 15px }
 }
-@media (max-width:760px) and (orientation:portrait) {
-  .dock { top: clamp(154px, 19svh, 225px); translate: none }
-  :global(header.compact) ~ .dock { top: 50%; translate: 0 -50% }
-}
-@media (max-width:760px) and (max-height:810px) and (orientation:portrait) {
+@media (max-width:760px) and (max-height:810px), (max-height:530px) and (orientation:landscape) {
   .dock { --side: 26px }
-  .dock svg { width: 15px; height: 15px }
-}
-@media (max-height:530px) and (orientation:landscape) {
-  .dock { --side: 26px; top: calc(50% - 3px) }
   .dock svg { width: 15px; height: 15px }
 }

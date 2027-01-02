@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 import { posts } from "../app/blog/posts";
 import { absolute, siteUrl } from "../app/site";
-import { preview } from "../app/data";
+import { preview, services } from "../app/data";
 
 test("blog, spis treści, udostępnianie i powrót do oferty", async ({ page, isMobile, context }) => {
   await page.goto("/", { waitUntil: "networkidle" });
@@ -82,6 +82,8 @@ test.describe("indeksowanie i podglądy linków", () => {
       titles.add(await page.title());
       const description = await content("description");
       expect(await content("og:description")).toBe(description);
+      expect(await content("twitter:title")).toBe(await page.title());
+      expect(await content("twitter:description")).toBe(description);
       descriptions.add(description);
 
       const image = await content("og:image");
@@ -101,12 +103,21 @@ test.describe("indeksowanie i podglądy linków", () => {
       const types = graph.map(item => item["@type"]);
       expect(types).toContain("Organization");
       expect(types).toContain(article ? "BlogPosting" : path === "/blog" ? "Blog" : "WebPage");
+      const studio = graph.find(item => item["@type"] === "Organization");
+      expect(studio.location.name).toBe("Radomsko");
+      expect(studio.areaServed).toEqual({ "@type": "Country", name: "Polska" });
       if (path === "/") {
-        await expect(page).toHaveTitle(/Meble na wymiar z Radomska/);
-        const studio = graph.find(item => item["@type"] === "Organization");
-        expect(studio.location.name).toBe("Radomsko");
-        expect(studio.areaServed.name).toBe("Polska");
-        const guides = await page.locator("#pytania a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+        await expect(page).toHaveTitle(/Meble na wymiar z montażem w całej Polsce/);
+        expect(description).toContain("w całej Polsce");
+        await expect(page.locator("#start .copy p")).toContainText("w całej Polsce");
+        const home = graph.find(item => item["@type"] === "WebPage");
+        expect(home.keywords).toContain("meble na wymiar z montażem w całej Polsce");
+        expect(home.mainEntity.itemListElement).toHaveLength(services.length);
+        for (const offer of home.mainEntity.itemListElement) {
+          expect(offer.itemOffered.areaServed).toEqual(studio.areaServed);
+        }
+        await expect(page.locator('#pytania a[href="#zasieg"]')).toHaveCount(1);
+        const guides = await page.locator('#pytania a[href^="/blog/"]').evaluateAll(links => links.map(link => link.getAttribute("href")));
         expect(guides.length).toBeGreaterThan(0);
         for (const href of guides) expect(paths).toContain(href);
       }

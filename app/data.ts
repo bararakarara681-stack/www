@@ -48,7 +48,7 @@ export const rooms = [
     assembly: "wyspy kuchennej z ryflowanym frontem",
     headline: "Meble na wymiar",
     phrase: "z charakterem.",
-    body: "W naszej pracowni w Radomsku projektujemy i wykonujemy kuchnie, szafy i garderoby na zamówienie.",
+    body: "Projektujemy i wykonujemy kuchnie, szafy i garderoby. Na pomiar i montaż dojeżdżamy w całej Polsce.",
     title: "Orzech i marmur",
     src: "/images/kuchnia.webp",
     alt: "Kuchnia z wysoką orzechową zabudową i kamienną wyspą z ryflowanym frontem",

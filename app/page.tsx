@@ -4,11 +4,11 @@ import { Arrow, Overline } from "./identity";
 import { posts } from "./blog/posts";
 import { rooms, services } from "./data";
 import JsonLd from "./JsonLd";
-import { absolute, organizationId, pageMetadata, siteUrl, websiteId } from "./site";
+import { absolute, areaServed, organizationId, pageMetadata, siteUrl, websiteId } from "./site";
 import styles from "./journal.module.css";
 
-const title = "Meble na wymiar z Radomska – kuchnie i szafy";
-const description = "W Radomsku produkujemy kuchnie na wymiar, szafy wnękowe i meble łazienkowe. Dojeżdżamy na pomiar i montaż w całej Polsce. Zapytaj o wycenę.";
+const title = "Meble na wymiar z montażem w całej Polsce";
+const description = "Projektujemy i wykonujemy kuchnie na wymiar, szafy wnękowe, garderoby i meble łazienkowe. Oferujemy pomiar, dostawę i montaż w całej Polsce. Zapytaj o wycenę.";
 
 export const metadata = pageMetadata({
   path: "/",
@@ -50,6 +50,10 @@ export default function Page() {
       name: title,
       description,
       inLanguage: "pl-PL",
+      keywords: [
+        "meble na wymiar z montażem w całej Polsce",
+        "kuchnie na wymiar", "szafy wnękowe", "garderoby na wymiar", "meble łazienkowe na wymiar",
+      ],
       isPartOf: { "@id": websiteId },
       about: { "@id": organizationId },
       image: absolute(rooms[0].src),
@@ -59,7 +63,7 @@ export default function Page() {
         url: absolute("/#oferta"),
         itemListElement: services.map(([name, description]) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name, description, provider: { "@id": organizationId } },
+          itemOffered: { "@type": "Service", name, description, areaServed, provider: { "@id": organizationId } },
         })),
       },
     }]}/>

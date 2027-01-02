@@ -19,7 +19,10 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
     <main id="start" className={styles.paper}>{children}</main>
     <footer className={styles.footer}>
       <div className={styles.invitation}>
-        <h2>Porozmawiajmy <em>o Twoim wnętrzu.</em></h2>
+        <div>
+          <h2>Porozmawiajmy <em>o Twoim wnętrzu.</em></h2>
+          <a className="text-link" href="/#zasieg">Pomiar i montaż w całej Polsce <Arrow direction="out"/></a>
+        </div>
         <div className="actions">
           <a className="btn filled" href="/#kontakt">Kontakt z pracownią <Arrow direction="out"/></a>
           <a className="phone" href={"tel:" + phone}>{phoneLabel}</a>

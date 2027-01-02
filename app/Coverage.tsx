@@ -76,7 +76,7 @@ export default function Coverage() {
     <div className={styles.story}>
       <Overline>Gdzie działamy</Overline>
       <h2 id="coverage-title">
-        Produkujemy <em>w Radomsku.</em> Działamy <em>w całej Polsce.</em>
+        Działamy <em>w całej Polsce.</em> Produkujemy <em>w Radomsku.</em>
       </h2>
       <p>Na pomiar i montaż mebli dojeżdżamy także do mniejszych miejscowości. W zapytaniu o wycenę podaj, dokąd mamy dostarczyć zabudowę.</p>
       <div className={styles.workshop} aria-hidden="true" />

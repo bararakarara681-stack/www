@@ -5,7 +5,7 @@ import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "./globals.css";
 import { phone, company } from "./data";
 import JsonLd from "./JsonLd";
-import { absolute, organizationId, siteName, siteUrl, websiteId } from "./site";
+import { absolute, areaServed, organizationId, siteName, siteUrl, websiteId } from "./site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -21,7 +21,7 @@ const studio = {
   logo: absolute("/proportio.svg"),
   telephone: phone,
   location: { "@type": "City", name: "Radomsko" },
-  areaServed: { "@type": "Country", name: "Polska" },
+  areaServed,
   sameAs: Object.values(company.socials).filter(Boolean),
 };
 

@@ -35,13 +35,13 @@ Pierwszy wpis jest wyróżniony na `/blog`, a cztery pierwsze pojawiają się na
 - W wersji publicznej pozostaw `NEXT_PUBLIC_STUDIO_PREVIEW` wyłączone. Wersja pokazowa ma `noindex, nofollow`, pustą mapę i pomija odnośnik do mapy w `robots.txt`. Roboty muszą mieć dostęp do HTML, żeby odczytać znacznik `noindex`.
 - Opcjonalnie ustaw `GOOGLE_SITE_VERIFICATION` przed kompilacją na wartość atrybutu `content` z tagu weryfikacyjnego Google. Po wdrożeniu zgłoś `https://www.proportio.eu/sitemap.xml` w [Google Search Console](https://search.google.com/search-console/) i sprawdź adresy artykułów w narzędziu kontroli adresu URL.
 - Sprawdź stronę główną i jeden wpis w [teście wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) i [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/). Jeśli Facebook zachował stary tytuł lub obraz, wybierz „Scrape Again” dla danego adresu. Ostateczny wygląd podglądu zależy od aplikacji.
-- Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Pola `location` i `areaServed` w `app/layout.tsx` odpowiadają informacjom o pracowni w Radomsku i obsłudze całej Polski w sekcji `#zasieg`. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
+- Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Wspólne pole `areaServed` z `app/site.ts` określa ogólnopolski zasięg firmy i każdej usługi. Pole `location` wskazuje miejsce produkcji w Radomsku. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
 
 ### Tematy i zapytania klientów
 
 | Strona | Przykładowe zapytania |
 | --- | --- |
-| Strona główna | meble na wymiar Radomsko, kuchnie na wymiar, szafy wnękowe, garderoby na wymiar |
+| Strona główna | meble na wymiar z montażem w całej Polsce, kuchnie na wymiar, szafy wnękowe, garderoby na wymiar |
 | Blog | poradniki o meblach na wymiar, pomiary przed wyceną |
 | Kuchnia | jak zaplanować kuchnię z wyspą, ile blatu między zlewem a płytą |
 | Garderoba | jak zmierzyć wnękę pod szafę, pomiar przy krzywych ścianach |

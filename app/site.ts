@@ -4,6 +4,7 @@ import { preview } from "./data";
 export const siteName = "Proportio Studio";
 export const siteUrl = "https://www.proportio.eu/";
 export const absolute = (path: string) => new URL(path, siteUrl).href;
+export const areaServed = { "@type": "Country", name: "Polska" };
 export const organizationId = absolute("/#studio");
 export const websiteId = absolute("/#website");
 export const shareSize = { width: 1200, height: 630 };

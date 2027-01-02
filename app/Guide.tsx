@@ -25,6 +25,12 @@ const questions = [
     href: "/blog/co-wplywa-na-cene-mebli-na-wymiar",
     link: "Jak porównać wyceny mebli?",
   },
+  {
+    question: "Czy montujecie meble w całej Polsce?",
+    answer: "Tak. Dojeżdżamy na pomiar, dostarczamy meble i montujemy je także w mniejszych miejscowościach. Podaj miejscowość i kod pocztowy, żebyśmy mogli uwzględnić dojazd w wycenie.",
+    href: "#zasieg",
+    link: "Zobacz mapę zasięgu",
+  },
 ];
 
 // The three spans correspond to the measurements in the second answer.

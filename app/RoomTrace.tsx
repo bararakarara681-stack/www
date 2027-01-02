@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 // Coordinates in the uncropped 500 × 281 reference frame.
 // Each layer is a separate pass of the drawing pen.
 const outlines = [
@@ -29,12 +27,10 @@ const outlines = [
   ]
 ];
 
-export function RoomTrace({index, pinned}: {index:number; pinned:boolean}) {
-  const [finished, setFinished] = useState(false);
-  useEffect(()=>{ if(pinned) setFinished(true); },[pinned]);
-  return <svg className="room-trace" aria-hidden="true" viewBox="0 0 500 281"
-    data-state={pinned ? "fixed" : finished ? "done" : "drawing"}
-    onAnimationEnd={e=>{ if(e.target === e.currentTarget) setFinished(true); }}>
-    {outlines[index].map((d,i)=><path key={i} pathLength={1} d={d} />)}
-  </svg>;
+export function RoomTrace({ index }: { index: number }) {
+  return <div className="room-trace" aria-hidden="true">
+    <svg viewBox="0 0 500 281">
+      {outlines[index].map((d,i)=><path key={i} pathLength={1} d={d} />)}
+    </svg>
+  </div>;
 }

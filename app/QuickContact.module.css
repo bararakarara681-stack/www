@@ -1,0 +1,55 @@
+.quick { display:none }
+@media (max-width:760px), (max-width:960px) and (pointer:coarse) {
+  .quick {
+    position:fixed;
+    z-index:9;
+    inset:auto 0 calc(14px + env(safe-area-inset-bottom,0px));
+    display:flex;
+    justify-content:space-between;
+    padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));
+    pointer-events:none;
+    transition:opacity .2s ease-out .12s;
+  }
+  .quick[data-overlap]:not(:focus-within,:has(:popover-open)) {
+    opacity:0;
+    visibility:hidden;
+    transition:none;
+  }
+  :global(body:has(header.open,dialog[open])) .quick { display:none }
+  .call,.chat {
+    display:grid;
+    place-items:center;
+    width:52px;
+    height:52px;
+    border-radius:50%;
+    box-shadow:var(--shadow-edge), var(--shadow-float);
+    pointer-events:auto;
+    border:1px solid;
+  }
+  .call { background:var(--satin) var(--gold); color:var(--black); border-color:#ffe8c7 }
+  .call svg { width:23px; height:23px; stroke-width:1.75 }
+  .chat { background:var(--black); color:var(--gold); border-color:var(--gold) }
+  .call:focus-visible,.chat:focus-visible { outline:2px solid var(--ivory); outline-offset:2px; box-shadow:0 0 0 6px var(--ink) }
+  .notice {
+    position:fixed;
+    inset:auto max(16px,env(safe-area-inset-right,0px)) calc(78px + env(safe-area-inset-bottom,0px)) auto;
+    margin:0;
+    padding:20px 22px 10px;
+    width:min(298px,100vw - 32px);
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ivory);
+    box-shadow:var(--shadow-panel);
+    pointer-events:auto;
+  }
+  .notice strong { font:500 28px/1.1 var(--serif) }
+  .notice p { margin:8px 0 4px; font-size:15px; color:var(--secondary) }
+  .notice a { display:inline-flex; gap:10px; align-items:center; min-height:var(--touch); color:var(--gold) }
+  .notice svg { width:20px }
+  @media (prefers-reduced-motion:no-preference) {
+    .notice:popover-open { animation:open .24s var(--ease) }
+    .call,.chat { animation:open .4s .3s var(--ease) backwards }
+    .chat { animation-delay:.4s }
+    @keyframes open { from { opacity:0; translate:0 9px } }
+  }
+}

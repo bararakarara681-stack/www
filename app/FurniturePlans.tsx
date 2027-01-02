@@ -1,3 +1,4 @@
+import Cutaway, { type View } from "./Cutaway";
 import type { ReactNode } from "react";
 import Wardrobe from "./Blueprint";
 
@@ -142,15 +143,16 @@ const plans = [
   { width: 270, height: 230, drawing: Hall },
 ];
 
-export default function FurniturePlan({ service }: { service: number | null }) {
+export default function FurniturePlan({ service, view }: { service: number | null; view: View }) {
   const plan = service === null ? null : plans[service];
-  if (!plan) return <Wardrobe/>;
+  if (!plan) return <Wardrobe view={view}/>;
   const { width: w, height: h, drawing: Elevation } = plan;
   const slope = .315;
   return <svg viewBox="0 0 500 510" width="100%" aria-hidden="true" fill="none" stroke="currentColor"
     strokeWidth="1.35" strokeLinejoin="round" strokeLinecap="round">
     <g transform={`matrix(1 -${slope} 0 1 ${(540 - w) / 2} ${(542 - h + slope * w) / 2})`}>
       <Elevation/>
+      {service !== null && view === "inside" && <Cutaway service={service}/>}
       <g data-layer="dimensions" strokeWidth=".9">
         <path d={`M0 ${h+12}v36m${w} 0v-36M0 ${h+36}h${w}m-6-4 6 4-6 4M6 ${h+32}l-6 4 6 4`}/>
         <path d={`M-57 -37h-30M-57 ${h-37}h-30M-78 -37v${h}m-4-7 4 7 4-7M-82-30l4-7 4 7`}/>

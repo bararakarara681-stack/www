@@ -1,0 +1,51 @@
+/* A continuous dimension line in the gutter with a drafting tick at each join. */
+main > section + section,
+footer > .contact {
+  position: relative;
+}
+
+:is(main > section + section, footer > .contact)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: 0 auto 0 calc(var(--edge) / 2 - 5px);
+  width: 11px;
+  color: var(--gold);
+  background:
+    linear-gradient(135deg, transparent 44%, currentColor 46% 54%, transparent 56%) center 18px / 11px 11px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  opacity: .46;
+}
+
+/* The pen follows a single height in the viewport, regardless of section length. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(main > section + section, footer > .contact)::after {
+      animation: draft-rule linear both;
+      animation-timeline: view(block 68% 32%);
+    }
+  }
+
+  /* Use the existing highlight so hovering or focusing takes over the sweep. */
+  .btn.filled:not(:hover, :focus-visible)::before {
+    animation: gold-sweep 12s 2s ease-in-out infinite;
+  }
+
+  @media (max-width: 760px) {
+    header .quote:not(:hover, :focus-visible)::before {
+      animation: gold-sweep 12s 7s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes draft-rule {
+  from { clip-path: inset(0 0 100%) }
+  to { clip-path: inset(0) }
+}
+
+@keyframes gold-sweep {
+  0% { translate: -100% 0; opacity: 0 }
+  7% { opacity: .66 }
+  14%, 100% { translate: 100% 0; opacity: 0 }
+}

@@ -1,3 +1,5 @@
+import type { View } from "./Cutaway";
+
 /** Interior boards projected onto the front elevation of the wardrobe. */
 function Shelf({ left, right, top, bottom }: {
   left: number;
@@ -24,7 +26,7 @@ function Hanger({ x }: { x: number }) {
   );
 }
 
-export default function Blueprint() {
+export default function Blueprint({view}: {view: View}) {
   return (
     <svg
       aria-hidden="true"
@@ -52,31 +54,49 @@ export default function Blueprint() {
         </g>
         <path d="M41 19v19m16-19v19m110-19v19m16-19v19" strokeWidth="2.5" />
         <path d="M5 52h88v5H5ZM98 52h154v5H98Z" fillOpacity=".15" />
-        {/* Shelves, storage boxes and drawers */}
-        <Shelf left={5} right={93} top={57} bottom={94} />
-        <Shelf left={5} right={93} top={99} bottom={132} />
-        <Shelf left={5} right={93} top={137} bottom={171} />
-        <Shelf left={5} right={93} top={176} bottom={215} />
-        <path d="M5 94h88v5H5ZM5 132h88v5H5ZM5 171h88v5H5ZM5 215h88v5H5Z" fillOpacity=".18" />
-        {[9, 49].map(x => (
-          <g key={x} transform={`translate(${x} 147)`}>
-            <rect width="35" height="21" fill="#171611" strokeWidth=".95" />
-            <path d="M0 4h35M12 8h11v3H12Z" strokeWidth=".85" fillOpacity=".15" />
-          </g>
-        ))}
-        {[222, 244, 266].map(y => (
-          <g key={y} transform={`translate(7 ${y})`}>
-            <rect width="84" height="20" fillOpacity=".08" />
-            <path d="M30 7h24" strokeWidth="2.5" />
-          </g>
-        ))}
-        {/* Hanging rail and shoe shelf */}
-        <Shelf left={98} right={252} top={57} bottom={249} />
-        <Shelf left={98} right={252} top={254} bottom={288} />
-        <path d="M98 249h154v5H98Z" fillOpacity=".18" />
-        <path d="M98 80h127a2 2 0 0 1 0 4H98Z" fillOpacity=".24" />
-        <Hanger x={134} />
-        <Hanger x={197} />
+        {view === "front" ? <g fill="#291f18">
+          {[5, 98, 175].map((x,i) => <rect key={x} x={x} y="57" width={i ? 77 : 92} height="231"/>)}
+          <path d="M86 147v44m23-44v44m77-44v44" strokeWidth="3"/>
+          <path d={Array.from({length: 17},(_,i)=>`M${9+i*4} 60v225`).join("")} opacity=".42"/>
+        </g> : <g data-cutaway={view} key={view}>
+          {/* Shelves, storage boxes and drawers */}
+          <Shelf left={5} right={93} top={57} bottom={94} />
+          <Shelf left={5} right={93} top={99} bottom={132} />
+          <Shelf left={5} right={93} top={137} bottom={171} />
+          <Shelf left={5} right={93} top={176} bottom={215} />
+          <path d="M5 94h88v5H5ZM5 132h88v5H5ZM5 171h88v5H5ZM5 215h88v5H5Z" fillOpacity=".18" />
+          {[9, 49].map(x => (
+            <g key={x} transform={`translate(${x} 147)`}>
+              <rect width="35" height="21" fill="#171611" strokeWidth=".95" />
+              <path d="M0 4h35M12 8h11v3H12Z" strokeWidth=".85" fillOpacity=".15" />
+            </g>
+          ))}
+          {[222, 244, 266].map(y => (
+            <g key={y} transform={`translate(7 ${y})`}>
+              <rect width="84" height="20" fillOpacity=".08" />
+              <path d="M30 7h24" strokeWidth="2.5" />
+            </g>
+          ))}
+          {/* Hanging rail and shoe shelf */}
+          {view === "shelves" ? <>
+            {[57,105,153,201].map(y => <g key={y}>
+              <Shelf left={98} right={252} top={y} bottom={y+44}/>
+              <rect x={98} y={y+44} width="154" height="4" fillOpacity=".25"/>
+              {[110,177].map(x => <g key={x} fill="#32251c">
+                {[0,1,2].map(n=><rect key={n} x={x+n} y={y+32-n*10} width={54-2*n} height="10" rx="5"/>)}
+              </g>)}
+            </g>)}
+          </> : <>
+          <Shelf left={98} right={252} top={57} bottom={249} />
+          <path d="M98 249h154v5H98Z" fillOpacity=".18" />
+          <path d="M98 80h127a2 2 0 0 1 0 4H98Z" fillOpacity=".24" />
+          <Hanger x={134} />
+          <Hanger x={197} />
+          {[134,197].map(x => <path key={x} transform={`translate(${x} 94)`} fill="#38291e"
+            d="M-9 5 0 16 9 5 25 12 30 88 20 89 15 50 21 143H-21L-15 50-20 89-30 88-25 12ZM0 16v127M-12 64h24"/>)}
+          </>}
+          <Shelf left={98} right={252} top={254} bottom={288} />
+        </g>}
         <g fill="none" strokeWidth=".85">
           <path d="M-13 218h36M2.5 193v53" />
           <circle cx="2.5" cy="218" r="6.5" />

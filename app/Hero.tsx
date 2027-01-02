@@ -1,21 +1,49 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Arrow, Modal, Overline, SlideButtons, nextIndex, useSwipe } from "./ui";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { Arrow, SlideButtons, nextIndex, platformIcons, useSwipe } from "./ui";
+import { Lighting } from "./Lighting";
 import { RoomTrace } from "./RoomTrace";
-import { rooms } from "./data";
+import { company, rooms } from "./data";
 
 type Props = {
   index: number;
   onSelect: (i: number) => void;
-  quote: () => void;
+  onAdvance: (i: number) => void;
+  suspended: boolean;
   visitGallery: () => void;
 };
 
-// Only fade the previous photograph out when the next one is ready to paint.
-const Backdrop = memo(function Backdrop({ index, pinned, load }: {
+function saveData() {
+  return (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+}
+
+function Rating({ platform }: { platform: keyof typeof company.ratings }) {
+  const score = company.ratings[platform];
+  const label = score.toLocaleString("pl-PL", { minimumFractionDigits: 1 });
+  return <div className="hero-rating" role="img" aria-label={`${platform} ${label} na 5`}>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+      {platformIcons[platform]}
+    </svg>
+    {label}
+    <svg viewBox="0 0 100 20" aria-hidden="true">
+      <defs>
+        <linearGradient id={`stars-${platform}`}>
+          <stop offset={score / 5} stopColor="currentColor"/>
+          <stop offset={score / 5} stopColor="currentColor" stopOpacity=".3"/>
+        </linearGradient>
+      </defs>
+      <g fill={`url(#stars-${platform})`}>
+        {[0, 1, 2, 3, 4].map(i => <path key={i} transform={`translate(${i * 20})`}
+          d="M10 1 12.8 6.8 19 7.7 14.5 12.1 15.6 18.4 10 15.4 4.4 18.4 5.5 12.1 1 7.7 7.2 6.8Z"/>)}
+      </g>
+    </svg>
+  </div>;
+}
+
+// Keep the previous photograph under the reveal until the new one has decoded.
+const Backdrop = memo(function Backdrop({ index, load }: {
   index: number;
-  pinned: boolean;
   load: (index: number) => Promise<void>;
 }) {
   const reduced = useReducedMotion();
@@ -38,31 +66,38 @@ const Backdrop = memo(function Backdrop({ index, pinned, load }: {
     return () => { active = false; };
   }, [index, visible, load]);
 
-  const duration = reduced ? 0 : .42;
+  const duration = reduced ? 0 : .85;
   return <div className="backdrop" aria-busy={visible !== index}>
     <AnimatePresence initial={false}>
       <motion.div key={room.src} className={"scene scene-"+visible}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={{ maskPosition: "100% 0%" }}
+        animate={{ maskPosition: "0% 0%" }}
         exit={{ opacity: 0, transition: { delay: duration, duration: 0 } }}
-        transition={{ duration }}>
+        transition={{ duration, ease: [.45, 0, .2, 1] }}>
         {failed === visible
           ? <Image src={room.src} alt={room.alt} fill sizes="100px"/>
           : <Image unoptimized src={room.src} alt={room.alt} fill loading="eager" fetchPriority="high"
               onError={() => setFailed(visible)}/>}
-        <RoomTrace index={visible} pinned={pinned}/>
+        <Lighting index={visible}/>
+        <RoomTrace index={visible}/>
       </motion.div>
     </AnimatePresence>
   </div>;
 });
 
-export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
-  const [detailsOpen, setDetailsOpen] = useState(false);
+export default function Hero({ index, onSelect, onAdvance, suspended, visitGallery }: Props) {
+  const section = useRef<HTMLElement>(null);
+  const inView = useInView(section, { amount: .55 });
+  const { scrollY } = useScroll();
+  const drift = useTransform(scrollY, [0, 1100], ["0px", "82px"]);
+  const [playing, setPlaying] = useState(false);
+  const [active, setActive] = useState(false);
+  const [night, setNight] = useState(false);
+
   const [hotspot, setHotspot] = useState<number | null>(null);
-  const [pinned, setPinned] = useState(false);
   const room = rooms[index];
 
-  // Decode only the image the visitor is about to select.
+  // Share a pending decode between the slideshow and manual navigation.
   const upcoming = useRef<{index: number; ready: Promise<void>} | null>(null);
   const load = useCallback((i: number) => {
     if (upcoming.current?.index === i) return upcoming.current.ready;
@@ -76,14 +111,59 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
     return ready;
   }, []);
 
+  useEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const main = section.current!.closest("main")!;
+    const syncVisibility = () => setActive(!document.hidden && !main.inert);
+    const syncMotion = () => setPlaying(!preference.matches && !saveData());
+    const menu = new MutationObserver(syncVisibility);
+    menu.observe(main, { attributes: true, attributeFilter: ["inert"] });
+    document.addEventListener("visibilitychange", syncVisibility);
+    preference.addEventListener("change", syncMotion);
+    syncMotion();
+    syncVisibility();
+    return () => {
+      menu.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
+      preference.removeEventListener("change", syncMotion);
+    };
+  }, []);
+
+  const running = active && playing && inView && !suspended && hotspot === null;
+  useEffect(() => {
+    if (!running) return;
+    let cancelled = false;
+    const next = nextIndex(index, 1);
+    const ready = night ? load(next) : null;
+    const timer = window.setTimeout(async () => {
+      if (!night) {
+        setNight(true);
+        return;
+      }
+      try {
+        await ready;
+        if (cancelled) return;
+        setNight(false);
+        onAdvance(next);
+      } catch {
+        if (!cancelled) setPlaying(false);
+      }
+    }, 3000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [running, night, index, load, onAdvance]);
+
   function prepare(i: number) {
     if (i === index) return;
-    if ((navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData) return;
+    if (saveData()) return;
     void load(i);
   }
 
   function show(next: number) {
-    setPinned(false);
+    setPlaying(false);
+    setNight(false);
     onSelect(next);
     setHotspot(null);
   }
@@ -92,9 +172,11 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
   }
   const swipe = useSwipe(move);
 
-  return <>
-  <section id="start" className="hero" aria-label="Meble na wymiar" {...swipe}
+  return <motion.section ref={section} id="start" data-night={night} style={{ "--drift": drift } as React.CSSProperties} className="hero" aria-label="Meble na wymiar" {...swipe}
     aria-roledescription="karuzela"
+    onFocus={e => {
+      if (e.target.matches(":focus-visible")) setPlaying(false);
+    }}
     onClick={() => setHotspot(null)}
     onKeyDown={e => {
       if (e.key === "Escape") setHotspot(null);
@@ -108,17 +190,12 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
       }
       show(next);
     }}>
-    <Backdrop index={index} pinned={pinned} load={load}/>
-    <button className="toggle-trace" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10M8 4l9 5v10"/>
-      </svg>{pinned ? "Ukryj rysunek" : "Rysunek"}
-    </button>
-    <button className="show-details" onClick={() => setDetailsOpen(true)} aria-haspopup="dialog">
-      <span className="plus" aria-hidden="true" /> Detale
-    </button>
+    <Backdrop index={index} load={load}/>
     <div className="intro">
-      <Overline><span className="room-caption" key={room.id}>{room.name}<span aria-hidden="true"> / </span>{room.title}</span></Overline>
+      <div className="hero-ratings" role="group" aria-label="Średnie ocen">
+        <Rating platform="Facebook"/>
+        <Rating platform="Google"/>
+      </div>
       <div className="copy" key={room.src}>
         <h1>{room.headline} <br/><em>{room.phrase}</em></h1>
         <p>{room.body}</p>
@@ -128,7 +205,7 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
         <a className="btn outline" href="#oferta">Poznaj ofertę</a>
       </div>
     </div>
-    <div hidden={pinned} className="markers" key={room.name}>
+    <div className="markers" key={room.name}>
       {room.details.map(({x, y, title, text}, n) =>
         <div className="marker" style={{left: x+"%", top: y+"%"}} key={title}>
           <button type="button" aria-label={title} aria-expanded={hotspot === n} aria-controls={`detail-${n}`}
@@ -153,26 +230,14 @@ export default function Hero({ index, onSelect, quote, visitGallery }: Props) {
             <span className="room-label">{r.name}</span>
           </button>)}
       </div>
-      <a href="#o-nas" className="scroll"><Arrow direction="down"/>Przewiń</a>
+      <a href="#oferta" className="scroll"><Arrow direction="down"/>Przewiń</a>
       <div className="control">
         <div className="progress" aria-hidden="true">
           <span className="current">0{index + 1}</span><span className="total">0{rooms.length}</span>
         </div>
-        <span className="sr-only" role="status">{index + 1} z {rooms.length}. {room.name}. {room.title}.</span>
+        <span className="sr-only" role="status" aria-live={playing ? "off" : "polite"}>{index + 1} z {rooms.length}. {room.name}. {room.title}.</span>
         <SlideButtons move={move} labels={["Poprzedni projekt", "Następny projekt"]}/>
       </div>
     </div>
-  </section>
-  {detailsOpen && <Modal label={room.name + " — detale"} name="room-dialog" close={() => setDetailsOpen(false)}>
-    <Image unoptimized width={1672} height={941} src={room.src} alt={room.alt}/>
-    <div className="room-info">
-      <Overline>{room.name}</Overline>
-      <h2>{room.title}</h2>
-      <dl>
-        {room.details.map(({ title, text }) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}
-      </dl>
-      <button className="text-link" onClick={() => {setDetailsOpen(false); quote();}}>Zapytaj o wycenę <Arrow direction="out"/></button>
-    </div>
-  </Modal>}
-  </>;
+  </motion.section>;
 }

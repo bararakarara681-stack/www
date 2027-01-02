@@ -1,64 +1,39 @@
 "use client";
 
-import { useState, useRef } from "react";
-import Image from "next/image";
+import { useCallback, useState, useRef } from "react";
 import { MotionConfig } from "motion/react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Arrow, Overline } from "./ui";
+import { Arrow, Overline, PhoneIcon } from "./ui";
 import Navigation from "./Navigation";
+import StudioIntro from "./StudioIntro";
 import Hero from "./Hero";
+import "./finishing.css";
 import Gallery from "./Gallery";
 import Reviews from "./Reviews";
 import Brands from "./Brands";
+import type { View } from "./Cutaway";
 import FurniturePlan from "./FurniturePlans";
 import StudioFooter from "./StudioFooter";
-import AnimatedContent from "./bits/AnimatedContent";
 import BlurText from "./bits/BlurText";
 import Process from "./Process";
 import Guide from "./Guide";
+import Coverage from "./Coverage";
+import SocialDock from "./SocialDock";
+import QuickContact from "./QuickContact";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import type { Draft } from "./Quote";
-import { phone, phoneLabel, services, roomPreset, showReviews, sideboard, type QuotePreset } from "./data";
+import { phone, phoneLabel, services, roomPreset, sideboard, type QuotePreset } from "./data";
 
 const Quote = dynamic(() => import("./Quote"));
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-function Studio() {
-  const section = useRef<HTMLElement>(null);
-
-  useGSAP(() => {
-    const media = gsap.matchMedia();
-    media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".studio h2 span", {
-        opacity: .8, y: 30, stagger: .2,
-        scrollTrigger: { trigger: ".studio h2", start: "top 94%", end: "bottom 65%", scrub: .5 },
-      });
-      gsap.fromTo(".studio img", { scale: 1.12 }, {
-        scale: 1, ease: "none",
-        scrollTrigger: { trigger: section.current, start: "top bottom", end: "bottom top", scrub: .6 },
-      });
-    });
-    return () => media.revert();
-  }, { scope: section });
-
-  return <section id="o-nas" ref={section} className="studio section">
-    <AnimatedContent className="portrait" distance={0} duration={.92} wipe="up">
-      <Image src="/images/studio.webp" alt="Dłoń stolarza odmierzającego ołówkiem długość deski orzechowej" width={1000} height={1250} sizes="(max-width:760px) 90vw, 42vw" fetchPriority="low"/>
-    </AnimatedContent>
-    <AnimatedContent distance={0} duration={.5}>
-      <Overline>O nas</Overline>
-      <h2><span>Wygoda</span> <span>zaczyna</span> <span>się od</span> <span><em>proporcji.</em></span></h2>
-      <p>Wysokość blatu poczujesz przy krojeniu warzyw. Głębokość szafy docenisz, gdy powiesisz w niej zimowy płaszcz.</p>
-      <p>W Proportio Studio właśnie takie codzienne sytuacje pomagają nam dobrać wymiary mebli, układ półek i sposób otwierania frontów. Każdy projekt zaczynamy od rozmowy o tym, jak mieszkasz.</p>
-      <a className="text-link" href="#wspolpraca">Zobacz, jak pracujemy <Arrow direction="down"/></a>
-    </AnimatedContent>
-  </section>;
-}
-
-function ServiceDrawing({ selected, inline = false }: { selected: number | null; inline?: boolean }) {
+function ServiceDrawing({ selected, view, setView, inline = false }: {
+  selected: number | null; view: View; setView: (view: View) => void; inline?: boolean;
+}) {
   const plan = useRef<HTMLDivElement>(null);
   useGSAP(() => {
     const media = gsap.matchMedia();
@@ -81,7 +56,14 @@ function ServiceDrawing({ selected, inline = false }: { selected: number | null;
     });
     return () => media.revert();
   }, { scope: plan, dependencies: [selected], revertOnUpdate: true });
-  return <div className="plan" ref={plan}><FurniturePlan service={selected}/></div>;
+  return <>
+    <div className="plan" ref={plan}><FurniturePlan service={selected} view={view}/></div>
+    {selected !== null && <div className="plan-options" role="group" aria-label="Widok mebla">
+      <button aria-pressed={view === "front"} onClick={() => setView("front")}>Fronty</button>
+      <button aria-pressed={view === "inside"} onClick={() => setView("inside")}>Przekrój</button>
+      {selected === 1 && <button aria-pressed={view === "shelves"} onClick={() => setView("shelves")}>Więcej półek</button>}
+    </div>}
+  </>;
 }
 
 function Offer({ quote, selected, setSelected }: {
@@ -90,22 +72,24 @@ function Offer({ quote, selected, setSelected }: {
   setSelected: (index: number | null) => void;
 }) {
 
+  const [view, setView] = useState<View>("front");
   return <section id="oferta" className="offer section">
     <div className="drawing">
       <Overline>Oferta</Overline>
       <h2>Meble <em>na wymiar</em></h2>
-      <ServiceDrawing selected={selected}/>
+      <ServiceDrawing view={view} setView={setView} selected={selected}/>
     </div>
     <div className="services">
       {services.map(([title, description], i) =>
         <div className="service" key={title}>
           <h3><button aria-expanded={selected === i} aria-controls={`service-${i}`}
-            onClick={() => setSelected(selected === i ? null : i)}>
+            onClick={() => { setView("front"); setSelected(selected === i ? null : i); }}>
+            <span className="service-index" aria-hidden="true">0{i + 1}</span>
             {title}<span className="plus"/>
           </button></h3>
           <div className="answer" id={`service-${i}`} inert={selected !== i}>
             <div>
-              {selected === i && <ServiceDrawing selected={i} inline/>}
+              {selected === i && <ServiceDrawing view={view} setView={setView} selected={i} inline/>}
               <p>{description}</p>
               <button className="text-link" onClick={quote} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
             </div>
@@ -117,6 +101,8 @@ function Offer({ quote, selected, setSelected }: {
 }
 
 export default function Home({ children }: { children: React.ReactNode }) {
+  const [loading, setLoading] = useState(true);
+  const finishIntro = useCallback(() => setLoading(false), []);
   const [room, setRoom] = useState(0);
   const [reel, setReel] = useState(0);
   const [service, setService] = useState<number | null>(0);
@@ -162,10 +148,10 @@ export default function Home({ children }: { children: React.ReactNode }) {
 
   return <MotionConfig reducedMotion="user">
     <a className="skip" href="#start">Przejdź do treści</a>
+    {loading && <StudioIntro onFinish={finishIntro}/>}
     <Navigation quote={openForSection}/>
     <main className="home">
-      <Hero index={room} onSelect={selectRoom} visitGallery={() => { selectRoom(room); requestGallery(true); }} quote={() => openForSection("start")} />
-      <Studio />
+      <Hero index={room} onSelect={selectRoom} onAdvance={setRoom} suspended={loading || !!draft} visitGallery={() => { selectRoom(room); requestGallery(true); }} />
       <Offer selected={service} setSelected={index=>{
         setService(index);
         if(index!==null) preference.current = {type:services[index][0]};
@@ -178,8 +164,9 @@ export default function Home({ children }: { children: React.ReactNode }) {
         }
       }} suspended={!!draft} quote={() => openForSection("realizacje")} />
       <Process quote={() => open(sideboard)} />
-      {showReviews && <Reviews />}
+      <Coverage />
       <Guide quote={() => open()} />
+      <Reviews />
       {children}
     </main>
     <footer id="kontakt">
@@ -189,11 +176,13 @@ export default function Home({ children }: { children: React.ReactNode }) {
         <h2>Porozmawiajmy<em className="blur-title"><BlurText text="o Twoim wnętrzu." delay={55} stepDuration={.21} animateBy="words"/></em></h2>
         <div className="actions">
           <button className="btn filled" onClick={() => open()} aria-haspopup="dialog">Zapytaj o wycenę <Arrow direction="out"/></button>
-          <a className="phone" href={"tel:"+phone}>{phoneLabel}</a>
+          <a className="phone" href={"tel:"+phone}><PhoneIcon/>{phoneLabel}</a>
         </div>
       </div>
       <StudioFooter/>
     </footer>
+    <SocialDock/>
+    <QuickContact/>
     {draft && <Quote drafts={saved} initial={draft} close={close}/>}
   </MotionConfig>;
 }

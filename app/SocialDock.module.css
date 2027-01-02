@@ -1,0 +1,66 @@
+.dock {
+  --side: clamp(46px, 3.6vw, 58px);
+  position: fixed;
+  z-index: 8;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  padding-right: env(safe-area-inset-right, 0px);
+  display: grid;
+  color: var(--gold);
+  background: linear-gradient(165deg, var(--panel), var(--black));
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 12px 0 0 12px;
+  box-shadow: var(--shadow-float);
+}
+:global(body:has(header.open,dialog[open])) .dock { display: none }
+.dock a {
+  position: relative;
+  display: grid;
+  width: var(--side);
+  height: max(var(--touch), var(--side));
+  place-items: center;
+  transition: width .3s var(--ease), color .24s;
+}
+.dock a + a::before {
+  content: '';
+  position: absolute;
+  inset: 0 22% auto;
+  height: 1px;
+  background: var(--line);
+}
+.dock a:focus-visible { outline-offset: -3px }
+.dock svg { transition: scale .28s var(--ease) }
+.dock span {
+  position: absolute;
+  right: calc(100% + 9px);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 8px 14px;
+  border: 1px solid var(--rule-on-light);
+  box-shadow: 0 3px 16px #18141020;
+  pointer-events: none;
+  opacity: 0;
+  translate: 8px 0;
+  transition: opacity .22s, translate .28s var(--ease);
+}
+.dock a:focus-visible span { opacity: 1; translate: 0 0 }
+@media (hover:hover) {
+  .dock a:hover { color: var(--ivory) }
+  .dock a:hover svg { scale: 1.14 }
+  .dock a:hover span { opacity: 1; translate: 0 0 }
+}
+@media (max-width:960px) {
+  .dock { --side: 40px; border-radius: 9px 0 0 9px }
+  .dock svg { width: 18px; height: 18px }
+  :global(header.compact) ~ .dock { --side: 26px }
+  :global(header.compact) ~ .dock svg { width: 15px; height: 15px }
+}
+@media (max-width:760px) and (max-height:810px), (max-height:530px) and (orientation:landscape) {
+  .dock { --side: 26px }
+  .dock svg { width: 15px; height: 15px }
+}

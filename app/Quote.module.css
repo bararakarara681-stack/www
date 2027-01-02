@@ -137,3 +137,25 @@
 }
 .measure + .description label { margin-top:0 }
 .fields small strong { color:var(--gold); font-weight:500 }
+
+.dialog:global(.quote-dialog) { background:linear-gradient(135deg,var(--panel),var(--black) 80%) }
+.dialog :global(.stepper__bar-track) { height:2px; border-radius:0 }
+.dialog h2 span { display:flex; align-items:center; gap:12px }
+.dialog h2 span::before { content:""; width:34px; height:1px; background:currentColor }
+.dialog .fields :is(select,input,textarea) {
+  border-color:#96816a; background-color:#16130f;
+  transition:border-color .25s, background-color .25s;
+}
+.dialog .fields :is(select,input,textarea):is(:hover,:focus) { border-color:var(--gold); background-color:#241e18 }
+.dialog .fields select {
+  appearance:none; padding-right:40px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M1 1l7 7 7-7' fill='none' stroke='%23e4c698' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-position:right 15px center; background-repeat:no-repeat; background-size:14px;
+}
+.dialog .fields :global(.chosen-finish) { padding-block:14px; border-bottom:1px solid var(--line); margin:0 0 14px }
+.fields :global(.chosen-finish) small { letter-spacing:.12em; font-size:11px; text-transform:uppercase; margin-bottom:4px }
+.footer { background:#15110dbf }
+.dialog .footer :global(.btn) { display:inline-flex; align-items:center; gap:12px }
+@media(forced-colors:active) {
+  .dialog .fields select { appearance:auto; background-image:none }
+}

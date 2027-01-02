@@ -70,13 +70,8 @@ test("wycena z aktualnej rolki i ręczne odtwarzanie przy ograniczeniu ruchu", a
 
 test("menu i wycena nawiązują do wybranego wnętrza", async ({page}, testInfo) => {
   await page.getByLabel("Pokaż projekt: Salon").click();
-  if (testInfo.project.name === "Mobile") {
-    await page.locator(".show-details").click();
-    await expect(page.getByRole("dialog")).toContainText("Wnęka na obraz");
-    await page.getByRole("dialog").getByText("Zapytaj o wycenę").click();
-  } else {
-    await page.locator(".quote").click();
-  }
+  await expect(page.locator("#start").getByRole("button", { name: "Detale" })).toHaveCount(0);
+  await page.locator("header .quote").click();
   await expect(page.getByLabel("Rodzaj zabudowy")).toHaveValue("Meble do salonu");
   await page.keyboard.press("Escape");
   if (testInfo.project.name === "Mobile") await page.getByLabel("Otwórz menu").click();
@@ -149,8 +144,8 @@ test("etapy współpracy, klawiatura i wycena komody", async ({ page }, testInfo
 
 test("zmiana etapów współpracy gestem i strzałkami przy włączonych animacjach", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  const processLink = page.getByText("Zobacz, jak pracujemy");
-  await processLink.scrollIntoViewIfNeeded();
+  if (isMobile) await page.getByLabel("Otwórz menu").click();
+  const processLink = page.locator('nav a[href="#wspolpraca"]');
   await processLink.click();
   await expect(page).toHaveURL(/#wspolpraca$/);
   const section = page.locator("#wspolpraca");
@@ -252,13 +247,32 @@ test("jedno źródło filmu, przewijanie i wybór rolki po numerze", async ({ pa
   await expect(video).toHaveAttribute("src", "/reels/lazienka.mp4");
 });
 
-test("rysunek i wycena zachowują wybrane wnętrze po zakończeniu filmu", async ({page})=>{
+test("oceny pozostają widoczne, a rysunek pojawia się tylko na czas zmiany wnętrza", async ({ page }) => {
+  const hero = page.locator("#start");
+  await expect(hero.getByRole("button", { name: /rysunek|pokaz wnętrz/i })).toHaveCount(0);
+  await expect(hero.locator(".overline")).toHaveCount(0);
+  await expect(hero.locator(".room-trace")).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await hero.getByLabel("Pokaż projekt: Garderoba").click();
+  const drawing = hero.locator(".scene-1 .room-trace");
+  await expect(drawing).toHaveCSS("animation-name", "drafting");
+  await expect(drawing).toHaveCSS("opacity", "1");
+  await expect(drawing).toHaveCSS("opacity", "0");
+  const facebook = hero.getByRole("img", { name: "Facebook 4,8 na 5" });
+  const google = hero.getByRole("img", { name: "Google 4,9 na 5" });
+  await expect(facebook).toBeInViewport({ ratio: 1 });
+  await expect(google).toBeInViewport({ ratio: 1 });
+  const first = (await facebook.boundingBox())!;
+  const second = (await google.boundingBox())!;
+  expect(first.x).toBeCloseTo(second.x);
+  expect(first.y + first.height).toBeLessThanOrEqual(second.y);
+  expect(second.y + second.height).toBeLessThan((await hero.locator("h1").boundingBox())!.y);
+});
+
+test("wycena zachowuje wybrane wnętrze po zakończeniu filmu", async ({page})=>{
   await expect(page.locator("#materialy")).toHaveCount(0);
   for (const [i,id] of ["kuchnia","garderoba","salon","lazienka"].entries()) {
     await page.locator(".thumbnails button").nth(i).click();
-    await page.getByRole("button",{name:"Rysunek",exact:true}).click();
-    await expect(page.locator(".room-trace")).toHaveAttribute("data-state","fixed");
-    await page.getByRole("button",{name:"Ukryj rysunek"}).click();
     await page.locator(".intro .filled").click();
     await expect(page.locator("video")).toHaveAttribute("src","/reels/"+id+".mp4");
     await page.locator("video").dispatchEvent("ended");
@@ -321,4 +335,190 @@ test("wybór wnętrza zachowuje ostatni kadr podczas wolnego pobierania", async 
   await expect(hero.locator(".backdrop")).toHaveAttribute("aria-busy","false");
   await expect(buttons.nth(3)).toHaveAttribute("aria-current","true");
   await expect(hero.locator(".scene-2")).toHaveCount(0);
+});
+
+test("mapa pokazuje zasięg i odległość od pracowni w Radomsku", async ({ page, isMobile }) => {
+  const map = page.getByRole("region", { name: /Produkujemy w Radomsku/ });
+  await expect(map).toContainText("Działamy w całej Polsce");
+  for (const name of ["Łódź", "Warszawa", "Kraków", "Wrocław", "Katowice"]) {
+    const city = map.getByRole("button", { name, exact: true });
+    if (isMobile) await city.tap();
+    else await city.press("Enter");
+    await expect(city).toHaveAttribute("aria-pressed", "true");
+    await expect(map.getByRole("status")).toContainText(name);
+  }
+  await expect(map.getByRole("status")).toContainText("94 km");
+  await map.getByRole("button", { name: "Katowice" }).click();
+  await expect(map.getByRole("status")).toContainText("Wybierz miasto");
+});
+
+test("nawigacja prowadzi do oferty, mapy i opinii", async ({ page, isMobile }) => {
+  if (isMobile) await page.getByLabel("Otwórz menu").click();
+  const link = page.getByRole("navigation").getByRole("link", { name: "Zasięg" });
+  await link.click();
+  await expect(page).toHaveURL(/#zasieg$/);
+  await expect(page.locator("#zasieg h2")).toBeInViewport();
+  await expect(page.locator('nav a[href="#zasieg"]')).toHaveAttribute("aria-current", "location");
+  await expect(page.locator('footer a[href="#zasieg"]')).toBeVisible();
+  await expect(page.locator('a[href="#o-nas"], #o-nas')).toHaveCount(0);
+  await expect(page.locator(".hero .scroll")).toHaveAttribute("href", "#oferta");
+  await page.locator('footer a[href="#opinie"]').click();
+  await expect(page.locator("#opinie h2")).toBeInViewport();
+  await expect(page.locator("#opinie h2")).toHaveText("Opinie w Google");
+  const cards = page.getByRole("group", { name: "Opinie przykładowe" });
+  await expect(cards.getByText("Opinia przykładowa")).toHaveCount(5);
+  await page.getByLabel("Następne opinie").click();
+  await expect(page.getByLabel("Pokaż zestaw opinii 2")).toHaveAttribute("aria-current", "true");
+  const more = cards.getByRole("button", { name: "Czytaj więcej" }).nth(1);
+  await more.click();
+  await expect(cards.getByRole("button", { name: "Zwiń" })).toHaveAttribute("aria-expanded", "true");
+});
+
+test("szybki kontakt na telefonie nie przesłania nawigacji i wyceny", async ({ page, isMobile }) => {
+  const quick = page.getByRole("region", { name: "Szybki kontakt" });
+  if (!isMobile) {
+    await expect(quick).toBeHidden();
+    return;
+  }
+  const call = quick.getByRole("link", { name: /Zadzwoń/ });
+  await expect(call).toHaveAttribute("href", "tel:+48882457584");
+  const chat = quick.getByLabel(/Messenger/);
+  const a = await call.boundingBox();
+  const b = await chat.boundingBox();
+  const size = page.viewportSize()!;
+  expect(a!.x).toBeLessThan(32);
+  expect(size.width - b!.x - b!.width).toBeLessThan(32);
+  expect(a!.y).toBeGreaterThan(size.height - 98);
+  expect(a!.y).toBe(b!.y);
+  const thumbs = await page.locator(".thumbnails").boundingBox();
+  expect(thumbs!.y + thumbs!.height).toBeLessThan(a!.y);
+  if (await chat.getAttribute("popoverTarget")) {
+    await chat.tap();
+    await expect(quick.getByRole("link", { name: "Napisz SMS" })).toHaveAttribute("href", "sms:+48882457584");
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(chat).toHaveAttribute("href", /^https:\/\//);
+  }
+  await page.getByLabel("Otwórz menu").click();
+  await expect(quick).toBeHidden();
+  await page.getByLabel("Zamknij menu").click();
+  await page.locator("header .quote").click();
+  await expect(quick).toBeHidden();
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(call).toBeInViewport();
+  await expect(chat).toBeInViewport();
+});
+
+test("pasek społecznościowy przy prawej krawędzi pozostaje dostępny po przewinięciu", async ({page}) => {
+  const links = page.getByRole("complementary", {name: "Znajdź Proportio Studio"});
+  for (const [name, host] of [["Google", "google.com"], ["Facebook", "facebook.com"], ["Instagram", "instagram.com"], ["TikTok", "tiktok.com"]]) {
+    const link = links.getByRole("link", {name: new RegExp(name)});
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.hostname.replace(/^www\./, "")).toBe(host);
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
+  const expectCentered = async () => {
+    await expect(links).toBeInViewport({ ratio: 1 });
+    const box = (await links.boundingBox())!;
+    const size = page.viewportSize()!;
+    expect(box.x + box.width).toBeCloseTo(size.width);
+    expect(box.y + box.height / 2).toBeCloseTo(size.height / 2);
+  };
+  await expectCentered();
+  await page.locator("#zasieg").scrollIntoViewIfNeeded();
+  await expectCentered();
+  await page.locator("header .quote").click();
+  await expect(links).toBeHidden();
+});
+
+test("przekroje oferty i dwa układy szafy", async ({ page }) => {
+  const offer = page.locator("#oferta");
+  await page.locator('.intro [href="#oferta"]').click();
+  for (const [i, button] of (await offer.locator(".service h3 button").all()).entries()) {
+    if (i) await button.click();
+    const cut = offer.getByRole("button", { name: "Przekrój", exact: true });
+    await expect(cut).toHaveAttribute("aria-pressed", "false");
+    await cut.click();
+    await expect(cut).toHaveAttribute("aria-pressed", "true");
+    await expect(offer.locator(".plan:visible [data-cutaway]")).toBeVisible();
+    if (i === 1) {
+      await offer.getByRole("button", { name: "Więcej półek" }).click();
+      await expect(offer.locator(".plan:visible [data-cutaway]")).toHaveAttribute("data-cutaway", "shelves");
+    }
+    await offer.getByRole("button", { name: "Fronty", exact: true }).click();
+    await expect(offer.locator(".plan:visible [data-cutaway]")).toHaveCount(0);
+  }
+});
+
+test("porównanie rysunku i gotowej komody nie zmienia etapu", async ({ page }) => {
+  const section = page.locator("#wspolpraca");
+  const tab = section.getByRole("tab", { name: "Montaż" });
+  await tab.click();
+  const slider = section.getByRole("slider", { name: "Udział rysunku" });
+  await expect(slider).toHaveValue("50");
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+  await section.getByRole("button", { name: "Gotowy mebel" }).click();
+  await expect(slider).toHaveValue("0");
+  await section.getByRole("button", { name: "Rysunek" }).click();
+  await expect(slider).toHaveValue("100");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+});
+
+test("pokaz wnętrz, nocne oświetlenie i zatrzymanie po wyborze", async ({ page }) => {
+  const hero = page.locator("#start");
+  const status = hero.getByRole("status");
+  await expect(hero.getByRole("button", { name: "Oświetlenie nocne" })).toHaveCount(0);
+  await expect(status).toHaveAttribute("aria-live", "polite");
+  await expect(hero.locator(".scene")).toHaveCSS("mask-image", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(status).toHaveAttribute("aria-live", "off");
+  await expect(hero).toHaveAttribute("data-night", "false");
+  await expect(hero).toHaveAttribute("data-night", "true");
+  await expect(hero.getByLabel("Pokaż projekt: Kuchnia")).toHaveAttribute("aria-current", "true");
+  await expect(hero.locator(".scene-1 img")).toBeVisible({ timeout: 6000 });
+  await expect(hero.locator(".scene-1")).not.toHaveCSS("mask-image", "none");
+  await expect(hero).toHaveAttribute("data-night", "false");
+  await expect(hero).toHaveAttribute("data-night", "true");
+  await hero.getByLabel("Pokaż projekt: Salon").click();
+  await expect(status).toHaveAttribute("aria-live", "polite");
+  await expect(hero).toHaveAttribute("data-night", "false");
+  await expect(hero.locator(".scene-2 img")).toBeVisible();
+});
+
+test("ekran wejściowy czeka na pierwsze zdjęcie i pomija bezpośrednie linki", async ({ page }) => {
+  const intro = page.locator("[data-studio-intro]");
+  await expect(intro).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/images/kuchnia.webp", async route => {
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(intro).toBeVisible();
+    await expect(intro).toHaveAttribute("data-opening", "false");
+  } finally {
+    release();
+  }
+  await expect(intro).toHaveCount(0);
+  await expect(page.locator("#start .scene img")).toBeVisible();
+  await page.goto("/?test=anchor#oferta", { waitUntil: "domcontentloaded" });
+  await expect(intro).toBeHidden();
+  await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="icon"][href^="/icon.svg"]')).toHaveCount(1);
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
+});
+
+test("awaria pobierania skryptów nie zasłania strony ani tekstu hero", async ({page}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.route(/\.js(\?.*)?$/, route => route.abort());
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.locator("[data-studio-intro]")).toBeHidden();
+  await expect(page.locator("#start h1")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#start .copy p")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#start .room-trace")).toHaveCSS("opacity", "0");
 });

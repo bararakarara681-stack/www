@@ -2,8 +2,10 @@ export const phone = "+48882457584";
 export const phoneLabel = "882 457 584";
 
 export const preview = process.env.NEXT_PUBLIC_STUDIO_PREVIEW === "true";
-export const showReviews = preview;
 export const company = {
+  messenger: "",
+  google: "",
+  ratings: { Facebook: 4.8, Google: 4.9 },
   legalName: "", address: "", email: "", nip: "",
   socials: {
     Instagram: "https://www.instagram.com/proportioeu/",
@@ -14,12 +16,12 @@ export const company = {
 
 export const nav = [
   ["start", "Start"],
-  ["o-nas", "O nas"],
   ["oferta", "Oferta"],
   ["realizacje", "Realizacje"],
   ["wspolpraca", "Współpraca"],
-  ...(showReviews ? [["opinie", "Opinie"]] : []),
+  ["zasieg", "Zasięg"],
   ["pytania", "FAQ"],
+  ["opinie", "Opinie"],
   ["blog", "Blog"],
   ["kontakt", "Kontakt"],
 ];

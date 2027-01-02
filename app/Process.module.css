@@ -1,5 +1,5 @@
 .process {
-  --surface: #120f0c;
+  --surface: var(--black);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -94,10 +94,9 @@
 .panels p {
   margin-top: 18px;
   max-width: 46ch;
-  font-weight: 365;
-  font-size: clamp(16px, 1.18vw, 21px);
-  line-height: 1.72;
-  color: #e2d9ce;
+  font-size: var(--copy-size);
+  line-height: var(--copy-leading);
+  color: var(--secondary);
   text-wrap: pretty;
 }
 .actions {
@@ -204,7 +203,6 @@
   .story { grid-template-rows: auto 1fr }
   .copy { padding-bottom: 34px }
   .copy h2 { font-size: 9.6vw; letter-spacing: -.042em; margin-bottom: 25px }
-  .panels p { font-size: 15px }
   .panels h3 { font-size: 26px }
   .ruler { grid-template-columns: repeat(3, 1fr); row-gap: 18px }
   .ruler button { font-size: 14px; padding: 18px 0 4px; min-height: 46px }
@@ -239,8 +237,81 @@
   .ruler { row-gap: 8px }
 }
 
-/* The cabinet silhouette dissolves into the photographed finish. */
-.scene:has(.overlay) .active { filter:none }
-.overlay { position:absolute; inset:0; pointer-events:none; animation:revealFinish 1.8s both }
-@keyframes revealFinish { 0%,55% { opacity:1 } 100% { opacity:0 } }
-@media(prefers-reduced-motion:reduce) { .overlay { display:none } }
+/* Keep the same perspective while revealing the assembled cabinet. */
+.scene:has(.compare) { z-index:0; mask-image:none }
+.scene:has(.compare) .active { filter:none }
+.scene:has(.compare) + .copy { position:relative; pointer-events:none }
+.scene:has(.compare) + .copy > * { pointer-events:auto }
+.compare, .overlay { position:absolute; inset:0 }
+.compare::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,var(--surface),transparent 14%),
+    linear-gradient(var(--surface),transparent 16%,transparent 84%,var(--surface));
+}
+.overlay {
+  background:linear-gradient(#1b130cd6,#1b130c80), url(/process/pomiar.webp) center/cover;
+  clip-path:inset(0 calc(100% - var(--split)) 0 0);
+}
+.overlay .dimensions { display:none }
+.seam {
+  position:absolute; left:clamp(24px,var(--split),100% - 25px); top:21%; height:65%; width:2px;
+  background:linear-gradient(transparent,#ffe7bd 15% 92%,transparent);
+  color:var(--ink); pointer-events:none;
+}
+.compare:has(.modes button:is(:first-child,:last-child)[aria-pressed=true]) .seam { background:none }
+.seam svg {
+  max-width:none; position:absolute; left:50%; top:53%; translate:-50% -50%;
+  box-sizing:content-box; padding:11px 8px; border-radius:50%;
+  background:var(--gold); border:1px solid #fff2d6;
+  box-shadow:var(--shadow-float);
+  transition:scale .2s var(--ease);
+}
+.compare:has(input:is(:hover,:focus-visible)) .seam svg { scale:1.08 }
+.compare input {
+  position:absolute; inset:24% 0 12%; margin:0; width:100%; height:64%;
+  appearance:none; opacity:0; cursor:ew-resize; touch-action:pan-y pinch-zoom;
+}
+.compare input::-webkit-slider-thumb { appearance:none; width:1px; height:100% }
+.compare input::-moz-range-thumb { width:1px; border:0 }
+.compare:has(input:focus-visible) .seam svg { outline:3px solid white; outline-offset:4px }
+.compare:has(input:focus-visible) { outline:2px solid var(--gold); outline-offset:-4px }
+.modes {
+  position:absolute; z-index:1; top:10%; left:50%; translate:-50% 0;
+  display:flex; background:#1b130cf0; box-shadow:var(--shadow-float);
+  border:1px solid #edcd9866; white-space:nowrap;
+}
+.modes button { min-height:var(--touch); padding:0 clamp(12px,1.3vw,26px); font-size:14px }
+.modes button[aria-pressed=true] { color:var(--ink); background:var(--gold) }
+.modes button:hover:not([aria-pressed=true]) { background:#ffffff19 }
+.modes button:focus-visible { outline-offset:-4px }
+@media (max-width:840px) {
+  .compare::after { background:linear-gradient(transparent 84%,var(--surface)) }
+  .modes { top:5% }
+  .modes button { font-size:13px; padding-inline:clamp(7px,2.4vw,16px) }
+  .scene:has(.compare) { margin-top:0 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .compare .overlay { animation:cut .95s var(--ease) backwards }
+  .compare .seam { animation:align .95s var(--ease) backwards }
+  @keyframes cut { from { clip-path:inset(0) } }
+  @keyframes align { from { left:100% } }
+}
+
+/* The marker travels across the ruler as each stage comes into focus. */
+.ruler button::before { transition:opacity .32s, transform .38s var(--ease); transform-origin:top }
+.ruler button[aria-selected=true] { color:#ffdfac; font-weight:550 }
+.ruler button[aria-selected=true]::before { transform:scaleY(1.16) }
+.panels h3 { line-height:1.12 }
+@media (max-width:620px) {
+  .copy h2 { font-size:var(--title-size) }
+  .ruler button { font-size:clamp(13px,3.55vw,16px) }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .panels > div:not([inert]) p { animation:enter .5s .09s var(--ease) backwards }
+  .ruler button[aria-selected=true]::after { animation:fade .5s }
+  .scene img { transition:opacity .65s var(--ease), scale 1.15s var(--ease) }
+  .scene:not(:has(.drawing)) img:not(.active) { scale:1.035 }
+}
+@media(max-width:760px) {
+  .copy, .ruler { margin-right:max(34px,var(--edge)) }
+}

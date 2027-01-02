@@ -31,9 +31,9 @@ Pierwszy wpis jest wyróżniony na `/blog`, a cztery pierwsze pojawiają się na
 
 ## Google i Facebook
 
-- Przed wdrożeniem sprawdź `siteUrl` w `app/site.ts`. Domyślnie jest to `https://www.proportio.eu/`. Skonfiguruj stałe przekierowanie pozostałych wariantów domeny na ten adres u dostawcy hostingu. Upewnij się, że strona i grafiki są dostępne przez HTTPS bez logowania.
+- Przed wdrożeniem sprawdź `siteUrl` w `app/site.ts`. Tymczasowo jest to `https://www-fawn-psi.vercel.app/`. Po podłączeniu docelowej domeny zaktualizuj `siteUrl` i skonfiguruj stałe przekierowanie pozostałych wariantów domeny na docelowy adres. Upewnij się, że strona i grafiki są dostępne przez HTTPS bez logowania.
 - W wersji publicznej pozostaw `NEXT_PUBLIC_STUDIO_PREVIEW` wyłączone. Wersja pokazowa ma `noindex, nofollow`, pustą mapę i pomija odnośnik do mapy w `robots.txt`. Roboty muszą mieć dostęp do HTML, żeby odczytać znacznik `noindex`.
-- Opcjonalnie ustaw `GOOGLE_SITE_VERIFICATION` przed kompilacją na wartość atrybutu `content` z tagu weryfikacyjnego Google. Po wdrożeniu zgłoś `https://www.proportio.eu/sitemap.xml` w [Google Search Console](https://search.google.com/search-console/) i sprawdź adresy artykułów w narzędziu kontroli adresu URL.
+- Opcjonalnie ustaw `GOOGLE_SITE_VERIFICATION` przed kompilacją na wartość atrybutu `content` z tagu weryfikacyjnego Google. Po wdrożeniu zgłoś `https://www-fawn-psi.vercel.app/sitemap.xml` w [Google Search Console](https://search.google.com/search-console/) i sprawdź adresy artykułów w narzędziu kontroli adresu URL.
 - Sprawdź stronę główną i jeden wpis w [teście wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) i [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/). Jeśli Facebook zachował stary tytuł lub obraz, wybierz „Scrape Again” dla danego adresu. Ostateczny wygląd podglądu zależy od aplikacji.
 - Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Wspólne pole `areaServed` z `app/site.ts` określa ogólnopolski zasięg firmy i każdej usługi. Pole `location` wskazuje miejsce produkcji w Radomsku. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { preview } from "./data";
 
 export const siteName = "Proportio Studio";
-export const siteUrl = "https://www.proportio.eu/";
+export const siteUrl = "https://www-fawn-psi.vercel.app/";
 export const absolute = (path: string) => new URL(path, siteUrl).href;
 export const areaServed = { "@type": "Country", name: "Polska" };
 export const organizationId = absolute("/#studio");

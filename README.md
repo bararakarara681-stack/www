@@ -35,7 +35,22 @@ Pierwszy wpis jest wyróżniony na `/blog`, a cztery pierwsze pojawiają się na
 - W wersji publicznej pozostaw `NEXT_PUBLIC_STUDIO_PREVIEW` wyłączone. Wersja pokazowa ma `noindex, nofollow`, pustą mapę i pomija odnośnik do mapy w `robots.txt`. Roboty muszą mieć dostęp do HTML, żeby odczytać znacznik `noindex`.
 - Opcjonalnie ustaw `GOOGLE_SITE_VERIFICATION` przed kompilacją na wartość atrybutu `content` z tagu weryfikacyjnego Google. Po wdrożeniu zgłoś `https://www.proportio.eu/sitemap.xml` w [Google Search Console](https://search.google.com/search-console/) i sprawdź adresy artykułów w narzędziu kontroli adresu URL.
 - Sprawdź stronę główną i jeden wpis w [teście wyników z elementami rozszerzonymi](https://search.google.com/test/rich-results) i [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/). Jeśli Facebook zachował stary tytuł lub obraz, wybierz „Scrape Again” dla danego adresu. Ostateczny wygląd podglądu zależy od aplikacji.
-- Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Do pozycjonowania lokalnego przydadzą się potwierdzony obszar obsługi i aktualne dane firmy. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
+- Dane strukturalne zawierają informacje o studiu, witrynie, usługach i wpisach. Pola `location` i `areaServed` w `app/layout.tsx` odpowiadają informacjom o pracowni w Radomsku i obsłudze całej Polski w sekcji `#zasieg`. Nie publikuj przykładowego adresu ani opinii jako autentycznych.
+
+### Tematy i zapytania klientów
+
+| Strona | Przykładowe zapytania |
+| --- | --- |
+| Strona główna | meble na wymiar Radomsko, kuchnie na wymiar, szafy wnękowe, garderoby na wymiar |
+| Blog | poradniki o meblach na wymiar, pomiary przed wyceną |
+| Kuchnia | jak zaplanować kuchnię z wyspą, ile blatu między zlewem a płytą |
+| Garderoba | jak zmierzyć wnękę pod szafę, pomiar przy krzywych ścianach |
+| Łazienka | wysokość blatu pod umywalkę nablatową, szuflady wokół syfonu |
+| Wycena | co wpływa na cenę mebli na wymiar, jak porównać oferty stolarzy |
+
+Frazy wynikają z oferty i treści poradników. Ich popularność można sprawdzić w raporcie skuteczności Google Search Console, filtrując zapytania według adresu strony. Przy aktualizacji artykułu sprawdź, czy tekst odpowiada na pytania, które najczęściej prowadzą do tego wpisu.
+
+Pole `tags` wpisu zasila `article:tag` w Open Graph oraz `keywords` w danych `BlogPosting`. Dobieraj tematy opisane w artykule. [Google pomija znacznik HTML `meta keywords`](https://developers.google.com/search/docs/crawling-indexing/special-tags). Powiązane porady linkujemy z odpowiedzi FAQ w `app/Guide.tsx`.
 
 ## Wersja pokazowa
 

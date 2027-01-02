@@ -14,7 +14,7 @@ export default function Blog() {
     <BlogSchema/>
     <div className={styles.intro}>
       <h1>Blog <em>pracowni</em></h1>
-      <p>Jak rozplanować kuchnię, zmierzyć wnękę i porównać wyceny? Podpowiadamy, od czego zacząć projekt mebli na wymiar.</p>
+      <p>Planujesz meble na wymiar? Sprawdź, jak rozmieścić sprzęty w kuchni, zmierzyć wnękę pod szafę i porównać wyceny stolarzy.</p>
     </div>
     <article>
       <Link href={`/blog/${featured.slug}`} className={styles.feature}>

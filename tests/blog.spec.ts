@@ -101,7 +101,22 @@ test.describe("indeksowanie i podglądy linków", () => {
       const types = graph.map(item => item["@type"]);
       expect(types).toContain("Organization");
       expect(types).toContain(article ? "BlogPosting" : path === "/blog" ? "Blog" : "WebPage");
+      if (path === "/") {
+        await expect(page).toHaveTitle(/Meble na wymiar z Radomska/);
+        const studio = graph.find(item => item["@type"] === "Organization");
+        expect(studio.location.name).toBe("Radomsko");
+        expect(studio.areaServed.name).toBe("Polska");
+        const guides = await page.locator("#pytania a").evaluateAll(links => links.map(link => link.getAttribute("href")));
+        expect(guides.length).toBeGreaterThan(0);
+        for (const href of guides) expect(paths).toContain(href);
+      }
       if (article) {
+        const post = posts.find(post => path === "/blog/" + post.slug)!;
+        const tags = await page.locator('head meta[property="article:tag"]').evaluateAll(
+          elements => elements.map(el => el.getAttribute("content"))
+        );
+        expect(tags).toEqual(post.tags);
+        expect(graph.find(item => item["@type"] === "BlogPosting").keywords).toEqual(tags);
         expect(types).toContain("BreadcrumbList");
         await expect(page.locator("article h1")).toHaveText(graph.find(item => item["@type"] === "BlogPosting").headline);
       }

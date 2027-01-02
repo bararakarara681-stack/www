@@ -1,14 +1,30 @@
 import { Arrow, Overline } from "./ui";
 
 const questions = [
-  ["Co podać w zapytaniu o wycenę?",
-    "Napisz, jakiej zabudowy potrzebujesz i w jakiej miejscowości ma powstać. Podaj orientacyjne wymiary, jeśli je znasz. Opisz też, co ma się zmieścić w meblach, zwłaszcza jeśli planujesz zabudowę sprzętu AGD."],
-  ["Jak zmierzyć wnękę?",
-    "Zapisz w centymetrach szerokość, wysokość i dostępną głębokość. Szerokość sprawdź przy podłodze, w połowie wysokości i pod sufitem. Jeśli wyniki się różnią, zapisz wszystkie. Zaznacz też skosy i wystające listwy."],
-  ["Jakie zdjęcia warto dołączyć?",
-    "Pokaż całą ścianę na wprost i z boku. Zrób też zbliżenia gniazdek, rur i grzejników. Zdjęcia możesz dodać w aplikacji do wiadomości po otwarciu przygotowanego zapytania."],
-  ["Co wpływa na cenę mebli?",
-    "Znaczenie mają wymiary, materiał frontów i blatów, a także wyposażenie wnętrza. Dwie szafy tej samej wielkości mogą różnić się ceną zależnie od liczby szuflad, rodzaju zawiasów i oświetlenia."],
+  {
+    question: "Co podać do wyceny mebli na wymiar?",
+    answer: "Podaj rodzaj zabudowy, miejscowość montażu i orientacyjne wymiary. Jeśli planujesz kuchnię, dopisz modele sprzętów AGD, które chcesz zachować.",
+    href: "/blog/jak-zaplanowac-kuchnie-na-wymiar",
+    link: "Jak rozplanować sprzęty w kuchni?",
+  },
+  {
+    question: "Jak zmierzyć wnękę?",
+    answer: "Zapisz w centymetrach szerokość, wysokość i dostępną głębokość. Szerokość sprawdź przy podłodze, w połowie wysokości i pod sufitem. Jeśli wyniki się różnią, zapisz wszystkie. Zaznacz też skosy i wystające listwy.",
+    href: "/blog/jak-zmierzyc-wneke-pod-szafe",
+    link: "Pomiar wnęki pod szafę krok po kroku",
+  },
+  {
+    question: "Jakie zdjęcia dołączyć do zapytania?",
+    answer: "Pokaż całą ścianę na wprost i z boku. Zrób też zbliżenia gniazdek, rur i grzejników. W łazience sfotografuj odpływ i zawory pod umywalką. Zdjęcia możesz dodać w aplikacji do wiadomości po otwarciu przygotowanego zapytania.",
+    href: "/blog/szafka-pod-umywalke-na-wymiar",
+    link: "Co zmierzyć przed zamówieniem szafki pod umywalkę?",
+  },
+  {
+    question: "Od czego zależy cena mebli na wymiar?",
+    answer: "Znaczenie mają wymiary, materiał frontów i blatów oraz wyposażenie wnętrza. Dwie szafy tej samej wielkości mogą różnić się ceną zależnie od liczby szuflad, rodzaju zawiasów i oświetlenia.",
+    href: "/blog/co-wplywa-na-cene-mebli-na-wymiar",
+    link: "Jak porównać wyceny mebli?",
+  },
 ];
 
 // The three spans correspond to the measurements in the second answer.
@@ -47,10 +63,10 @@ export default function Guide({ quote }: { quote: () => void }) {
       <Alcove/>
     </div>
     <div className="questions">
-      {questions.map(([question, answer], i) => <details key={question}>
+      {questions.map(({ question, answer, href, link }, i) => <details key={question}>
         <summary>{question}<span className="plus" aria-hidden="true" /></summary>
         {i === 1 && <Alcove/>}
-        <p>{answer}</p>
+        <p>{answer} <a href={href}>{link}</a></p>
       </details>)}
     </div>
     <button className="text-link" onClick={quote} aria-haspopup="dialog">Przygotuj zapytanie <Arrow direction="out"/></button>

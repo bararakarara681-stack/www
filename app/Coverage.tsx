@@ -78,7 +78,7 @@ export default function Coverage() {
       <h2 id="coverage-title">
         Produkujemy <em>w Radomsku.</em> Działamy <em>w całej Polsce.</em>
       </h2>
-      <p>Z naszej pracowni meble jadą prosto do Twojego domu. Na pomiar i montaż dojeżdżamy również do mniejszych miejscowości.</p>
+      <p>Na pomiar i montaż mebli dojeżdżamy także do mniejszych miejscowości. W zapytaniu o wycenę podaj, dokąd mamy dostarczyć zabudowę.</p>
       <div className={styles.workshop} aria-hidden="true" />
     </div>
     <div className={styles.atlas}>

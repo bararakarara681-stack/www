@@ -3,6 +3,7 @@ export type Post = {
   title: string;
   description: string;
   category: string;
+  tags: string[];
   image: string;
   alt: string;
   sections: {
@@ -16,8 +17,9 @@ export const posts: Post[] = [
   {
     slug: "jak-zaplanowac-kuchnie-na-wymiar",
     title: "Jak zaplanować kuchnię na wymiar?",
-    description: "Gdzie rozpakujesz zakupy i odstawisz gorącą blachę? Przejdź przez kilka codziennych czynności, zanim wybierzesz układ szafek, sprzętów i wyspy.",
+    description: "Planujesz kuchnię na wymiar? Sprawdź, jak rozmieścić lodówkę, zlew i zmywarkę oraz jak przetestować przejście wokół wyspy przed zamówieniem mebli.",
     category: "Kuchnia",
+    tags: ["kuchnia na wymiar", "kuchnia z wyspą", "rozmieszczenie AGD"],
     image: "/images/kuchnia.webp",
     alt: "Wyspa z ryflowanym frontem i jasnym kamiennym blatem na tle wysokiej zabudowy w kolorze orzecha",
     sections: [
@@ -29,7 +31,7 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: "Znajdź miejsce na deskę i miskę",
+        heading: "Ile blatu zostawić między zlewem a płytą?",
         paragraphs: [
           "Pomyśl, jak gotujesz zupę. Marchew trafia ze zlewu na deskę, a z deski prosto do garnka. Jeśli zostawisz wolny odcinek blatu między zlewem a płytą grzejną, wszystkie trzy czynności wykonasz w jednym miejscu.",
           "Na obecnym blacie ustaw obok siebie deskę, miskę i durszlak. Zmierz, ile zajmują miejsca. Jeśli na planie nowej kuchni w tym samym miejscu stoi ekspres, przesuń go na próbę bliżej szafki z filiżankami. Czasem tyle wystarczy, żeby dwie osoby mogły równocześnie przygotować śniadanie.",
@@ -47,7 +49,7 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: "Sprawdź wyspę w skali rzeczywistej",
+        heading: "Czy w kuchni zmieści się wyspa?",
         paragraphs: [
           "Zaznacz na podłodze obrys blatu taśmą malarską, o ile pozwala na to wykończenie podłogi. Uwzględnij część wystającą poza szafki. Jeśli przy wyspie planujesz śniadania, ustaw krzesło i poproś kogoś, żeby na nim usiadł. Przejdź za jego plecami z tacą w rękach.",
           "Gdy brakuje miejsca, sprawdź też półwysep. Dosunięcie krótszego boku do ściany pozwala wykorzystać przestrzeń zajętą wcześniej przez jedno z przejść. Zobacz, jak ta zmiana wpłynie na drogę z lodówki do zlewu.",
@@ -64,13 +66,14 @@ export const posts: Post[] = [
   {
     slug: "jak-zmierzyc-wneke-pod-szafe",
     title: "Jak zmierzyć wnękę pod szafę?",
-    description: "Szerokość przy podłodze różni się od tej pod sufitem? Zobacz, gdzie przyłożyć miarkę i jak nanieść wyniki na szkic do wstępnej wyceny szafy.",
+    description: "Jak zmierzyć wnękę pod szafę na wymiar, gdy ściany są krzywe? Zobacz, gdzie przyłożyć miarkę i które wymiary zapisać na szkicu do wyceny.",
     category: "Garderoba",
+    tags: ["pomiar wnęki", "szafa wnękowa", "drzwi przesuwne"],
     image: "/images/garderoba.webp",
     alt: "Garderoba z podświetlanymi półkami, przeszklonymi drzwiami i tapicerowanym siedziskiem",
     sections: [
       {
-        heading: "Przygotuj dwa proste szkice",
+        heading: "Jak narysować wnękę pod szafę?",
         paragraphs: [
           "Wystarczą miarka, kartka i ołówek. Narysuj wnękę widzianą na wprost, a obok jej obrys z góry. Na drugim rysunku zaznacz przerywaną linią, gdzie mają kończyć się drzwi szafy. Przyda się ten sam punkt odniesienia po obu stronach wnęki.",
           "Zapisuj wszystko w centymetrach. Jeżeli trwa remont, dopisz, czy na podłodze jest już parkiet, a na ścianach tynk. Zostaw na kartce miejsce na elementy, które dopiero się pojawią.",
@@ -95,7 +98,7 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: "Zaznacz przeszkody i kierunek otwierania",
+        heading: "Czy drzwi szafy wnękowej otworzą się swobodnie?",
         paragraphs: [
           "Zmierz grubość i wysokość listew przypodłogowych. Przy włączniku podaj odległość od rogu wnęki do najbliższej krawędzi ramki. Zrób zdjęcie całej ściany oraz drugie z boku, na którym widać wystający parapet, grzejnik albo klamkę.",
           "Na koniec otwórz drzwi do pokoju i zaznacz ich zasięg na rzucie. Jeśli myślisz o drzwiach przesuwnych szafy, dopisz, gdzie przydadzą Ci się wewnętrzne szuflady. Trzeba będzie tak rozmieścić skrzydła, żeby po przesunięciu odsłaniały całą szerokość każdej szuflady.",
@@ -106,20 +109,21 @@ export const posts: Post[] = [
   {
     slug: "szafka-pod-umywalke-na-wymiar",
     title: "Szafka pod umywalkę na wymiar. Co sprawdzić?",
-    description: "Od modelu umywalki i położenia odpływu zależy, ile miejsca zostanie w szufladach. Sprawdź, jak pogodzić przechowywanie z dostępem do zaworów.",
+    description: "Jak dobrać wysokość blatu pod umywalkę nablatową? Zobacz przykład obliczeń i trzy sposoby na rozmieszczenie szuflad wokół syfonu.",
     category: "Łazienka",
+    tags: ["szafka pod umywalkę", "umywalka nablatowa", "meble łazienkowe na wymiar"],
     image: "/images/lazienka.webp",
     alt: "Wisząca szafka łazienkowa z ryflowanymi frontami i trawertynowym blatem pod zaokrąglonym lustrem",
     sections: [
       {
-        heading: "Zacznij od górnej krawędzi umywalki",
+        heading: "Na jakiej wysokości zamontować blat pod umywalkę?",
         paragraphs: [
           "Stań przy umywalce, z której korzystasz na co dzień. Czy przy myciu rąk musisz się mocno pochylać albo unosić ramiona? Zmierz odległość od podłogi do górnej krawędzi misy i zapisz, co chcesz zmienić.",
           "Przy umywalce nablatowej liczy się wysokość części wystającej ponad blat. Załóżmy, że po domowej przymiarce wygodna krawędź wypada na wysokości 88 cm, a misa wystaje 13 cm. W takim układzie górna powierzchnia blatu powinna znaleźć się 75 cm nad gotową podłogą. Grubość samego blatu uwzględnij przy ustalaniu wysokości szafki.",
         ],
       },
       {
-        heading: "Zajrzyj pod misę",
+        heading: "Jak zmierzyć położenie odpływu i zaworów?",
         paragraphs: [
           "Umywalka wpuszczana w blat może zajmować sporą część górnej szuflady. Na przekroju z karty technicznej sprawdź, jak głęboko sięga ceramika i gdzie wypada odpływ. Zbierz też rysunki baterii i syfonu. Model baterii stojącej może wymagać dodatkowego miejsca za misą na otwór i ruch uchwytu.",
           "Zrób zdjęcie przyłączy na wprost. Dopisz odległości od podłogi i jednej wybranej ściany bocznej do środka odpływu i obu zaworów. Przyda się też zdjęcie z boku, które pokaże, jak daleko elementy instalacji wystają ze ściany.",
@@ -148,13 +152,14 @@ export const posts: Post[] = [
   {
     slug: "co-wplywa-na-cene-mebli-na-wymiar",
     title: "Co wpływa na cenę mebli na wymiar?",
-    description: "Dwie komody o tych samych wymiarach mogą mieć różne ceny. Sprawdź, jak na koszt wpływają szuflady i wykończenie frontów oraz jak porównać oferty.",
+    description: "Jak porównać wyceny mebli na wymiar? Na przykładzie komody pokazujemy, jak na cenę wpływają fronty, okucia i montaż. Zobacz wzór zapytania.",
     category: "Wycena",
+    tags: ["wycena mebli na wymiar", "koszt okuć", "fronty meblowe"],
     image: "/process/montaz.webp",
     alt: "Długa komoda z czterema ryflowanymi frontami, jasnym blatem i cofniętym cokołem",
     sections: [
       {
-        heading: "Co mieści się za czterema frontami?",
+        heading: "Dlaczego cena za metr bieżący bywa myląca?",
         paragraphs: [
           "Wyobraź sobie dwumetrową komodę do salonu. W pierwszej wersji za każdą parą drzwiczek jest długa półka na planszówki. W drugiej za prawą parą kryją się cztery szuflady na sztućce, serwetki i obrusy. Z kanapy obie komody wyglądają identycznie.",
           "W drugiej wersji trzeba wykonać boki, dna i wewnętrzne fronty szuflad, dobrać cztery komplety prowadnic oraz sprawdzić, czy otwarte drzwiczki pozwolą wysunąć każdą szufladę. Sama stawka za metr bieżący niewiele mówi o koszcie takiego wnętrza.",
@@ -168,14 +173,14 @@ export const posts: Post[] = [
         ],
       },
       {
-        heading: "Poproś o dwie wersje jednego elementu",
+        heading: "Jak napisać zapytanie o wycenę mebli?",
         paragraphs: [
           "Jeśli chcesz obniżyć koszt, wybierz jedną rzecz, którą możesz zmienić. Przy komodzie może to być zamiana ryflowanych frontów na gładkie przy zachowaniu tego samego blatu i szuflad. Różnica w wycenie pokaże, jaką część budżetu przeznaczasz na ten detal.",
           "W zapytaniu możesz napisać „Potrzebuję komody do salonu o szerokości około 200 cm, wysokości 75 cm i głębokości 45 cm. W środku chcę cztery szuflady i półkę na gry. Proszę o wycenę z gładkimi frontami i osobno o koszt zmiany na ryflowane”. Dodaj miejscowość montażu i zdjęcie ściany.",
         ],
       },
       {
-        heading: "Porównaj zakres prac i końcową kwotę",
+        heading: "Jak porównać oferty stolarzy?",
         paragraphs: [
           "Połóż oferty obok siebie i zaznacz, które pozycje obejmuje każda z podanych cen. Przy brakującym szczególe poproś o doprecyzowanie na piśmie.",
         ],

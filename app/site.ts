@@ -15,9 +15,10 @@ type PageInfo = {
   cover: string;
   alt: string;
   category?: string;
+  tags?: string[];
 };
 
-export function pageMetadata({ path, title, description, cover, alt, category }: PageInfo): Metadata {
+export function pageMetadata({ path, title, description, cover, alt, category, tags }: PageInfo): Metadata {
   const url = absolute(path);
   const image = absolute(`/udostepnij/${cover}.jpg`);
   const heading = `${title} | ${siteName}`;
@@ -27,7 +28,7 @@ export function pageMetadata({ path, title, description, cover, alt, category }:
     alternates: { canonical: url },
     robots: preview ? { index: false, follow: false } : { "max-image-preview": "large" },
     openGraph: {
-      ...(category ? { type: "article", section: category } : { type: "website" }),
+      ...(category ? { type: "article", section: category, tags } : { type: "website" }),
       title: heading,
       description,
       locale: "pl_PL",

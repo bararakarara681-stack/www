@@ -31,13 +31,13 @@ export function navHref(id: string) {
 }
 
 export const services = [
-  ["Meble kuchenne", "Garnki pod płytą, filiżanki przy ekspresie i blat na wygodnej wysokości. Układ kuchni dopasowujemy do tego, jak gotujesz."],
-  ["Szafy i garderoby", "Miejsce na długie płaszcze, złożone swetry i drobne dodatki. Układ drążków, półek i szuflad dobieramy do zawartości szafy."],
-  ["Meble łazienkowe", "Szafki pod umywalkę, słupki i zabudowy pralki dopasowujemy do przebiegu instalacji, zostawiając dostęp do zaworów."],
-  ["Meble do salonu", "Projektujemy biblioteki, witryny i zabudowy RTV. Łączymy otwarte półki na ulubione przedmioty z zamkniętymi schowkami."],
-  ["Meble do sypialni", "Komody, szafki nocne i zabudowy wokół łóżka planujemy tak, żeby po obu jego stronach pozostało wygodne przejście."],
-  ["Meble biurowe", "Biurka, regały i szafki z miejscem na sprzęt, dokumenty i przewody. Do osobnego gabinetu lub kącika pracy w salonie."],
-  ["Zabudowy przedpokoju", "Siedzisko przy drzwiach, schowek na buty i szafa na okrycia. Nawet w wąskim holu dbamy o miejsce na swobodny ruch."],
+  ["Meble kuchenne", "Projektujemy kuchnie na wymiar z wyspą, półwyspem lub zabudową wzdłuż jednej ściany. Garnki trzymasz pod płytą, a filiżanki tuż przy ekspresie."],
+  ["Szafy i garderoby", "Wykonujemy szafy wnękowe i garderoby na wymiar. Do wąskiego przejścia dobieramy drzwi przesuwne, a wysokość drążka dopasowujemy do najdłuższego płaszcza."],
+  ["Meble łazienkowe", "Meble łazienkowe na wymiar dopasowujemy do instalacji. W szafce pod umywalkę planujemy szuflady wokół syfonu, a w zabudowie pralki zostawiamy dostęp do zaworów."],
+  ["Meble do salonu", "Projektujemy biblioteki, witryny i zabudowy RTV na wymiar. W regale zostawiamy miejsce na wysokie albumy, a w szafce pod telewizorem ukrywamy przewody."],
+  ["Meble do sypialni", "Projektujemy komody na zamówienie, szafki nocne i zabudowy wokół łóżka. Sprawdzamy, czy przy otwartej szufladzie zostaje miejsce na przejście."],
+  ["Meble biurowe", "Wykonujemy biurka na wymiar do gabinetu i kącika pracy w salonie. Planujemy miejsce na monitor, przepusty na przewody i regał na dokumenty."],
+  ["Zabudowy przedpokoju", "Zabudowa przedpokoju może połączyć szafę na kurtki, siedzisko i szafkę na buty. Głębokość mebli dobieramy tak, żeby swobodnie otwierać drzwi wejściowe."],
 ];
 
 export const rooms = [
@@ -48,7 +48,7 @@ export const rooms = [
     assembly: "wyspy kuchennej z ryflowanym frontem",
     headline: "Meble na wymiar",
     phrase: "z charakterem.",
-    body: "Projektujemy i wykonujemy kuchnie, garderoby i zabudowy dopasowane do Twojego wnętrza i stylu życia.",
+    body: "W naszej pracowni w Radomsku projektujemy i wykonujemy kuchnie, szafy i garderoby na zamówienie.",
     title: "Orzech i marmur",
     src: "/images/kuchnia.webp",
     alt: "Kuchnia z wysoką orzechową zabudową i kamienną wyspą z ryflowanym frontem",

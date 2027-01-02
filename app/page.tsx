@@ -7,8 +7,8 @@ import JsonLd from "./JsonLd";
 import { absolute, organizationId, pageMetadata, siteUrl, websiteId } from "./site";
 import styles from "./journal.module.css";
 
-const title = "Meble na wymiar – kuchnie, szafy i garderoby";
-const description = "Projektujemy i wykonujemy kuchnie, szafy i meble łazienkowe na wymiar. Zobacz pomysły na zabudowę, poznaj etapy współpracy i zapytaj o wycenę.";
+const title = "Meble na wymiar z Radomska – kuchnie i szafy";
+const description = "W Radomsku produkujemy kuchnie na wymiar, szafy wnękowe i meble łazienkowe. Dojeżdżamy na pomiar i montaż w całej Polsce. Zapytaj o wycenę.";
 
 export const metadata = pageMetadata({
   path: "/",

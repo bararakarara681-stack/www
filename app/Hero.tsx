@@ -192,7 +192,7 @@ export default function Hero({ index, onSelect, onAdvance, suspended, visitGalle
     }}>
     <Backdrop index={index} load={load}/>
     <div className="intro">
-      <div className="hero-ratings" role="group" aria-label="Średnie ocen">
+      <div className="hero-ratings" data-nosnippet="" role="group" aria-label="Średnie ocen">
         <Rating platform="Facebook"/>
         <Rating platform="Google"/>
       </div>

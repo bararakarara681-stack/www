@@ -558,6 +558,8 @@ summary .plus { color: var(--gold); flex-shrink: 0 }
 .questions details { border-bottom: 1px solid var(--line) }
 .questions summary { padding-block: 26px; font: 475 clamp(26px,2.15vw,44px)/1.22 var(--serif); letter-spacing: -.025em }
 .questions summary:hover,.questions details[open] summary { color: var(--gold) }
+.questions p a { color: var(--gold); text-decoration: underline; text-underline-offset: .2em }
+.questions p a:hover { color: var(--ivory) }
 .questions p { max-width: 60ch; margin: 0 0 26px; color: var(--secondary); animation: appear .5s }
 @media (max-width: 840px) {
   .guide { grid-template-columns: 100%; grid-template-rows: auto; gap: 32px }

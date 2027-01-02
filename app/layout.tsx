@@ -20,6 +20,8 @@ const studio = {
   url: siteUrl,
   logo: absolute("/proportio.svg"),
   telephone: phone,
+  location: { "@type": "City", name: "Radomsko" },
+  areaServed: { "@type": "Country", name: "Polska" },
   sameAs: Object.values(company.socials).filter(Boolean),
 };
 

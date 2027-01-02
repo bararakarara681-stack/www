@@ -3,11 +3,11 @@ import { absolute, organizationId, pageMetadata, siteUrl, websiteId } from "../s
 import { posts, type Post } from "./posts";
 
 const blogUrl = absolute("/blog");
-const description = "Jak zaplanować kuchnię, zmierzyć wnękę i porównać wyceny mebli na wymiar? Praktyczne poradniki Proportio Studio do wykorzystania przed rozmową ze stolarzem.";
+const description = "Poradniki o meblach na wymiar. Sprawdź, jak zaplanować kuchnię z wyspą, zmierzyć wnękę pod szafę, dobrać szafkę pod umywalkę i porównać wyceny.";
 
 export const blogMetadata = pageMetadata({
   path: "/blog",
-  title: "Blog o meblach na wymiar i planowaniu wnętrz",
+  title: "Meble na wymiar – poradniki i pomiary",
   description,
   cover: "blog",
   alt: "Biblioteka z orzechowego drewna w salonie i znak Proportio Studio",
@@ -19,6 +19,7 @@ export function postMetadata(post: Post) {
     title: post.title,
     description: post.description,
     category: post.category,
+    tags: post.tags,
     cover: post.slug,
     alt: post.alt,
   });
@@ -60,6 +61,7 @@ export function PostSchema({ post }: { post: Post }) {
     headline: post.title,
     description: post.description,
     articleSection: post.category,
+    keywords: post.tags,
     inLanguage: "pl-PL",
     image: absolute(post.image),
     author: { "@id": organizationId },
